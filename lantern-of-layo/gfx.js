@@ -1,25 +1,27 @@
-// Kanvas resolusi rendah: satu piksel gambar = satu piksel kanvas, lalu diperbesar bilangan bulat.
+// Satu piksel gambar = SC x SC piksel layar (bilangan bulat). Menu dan teks selalu di grid itu.
+// Dunia boleh bergeser per piksel LAYAR (SUB = true) supaya kamera dan tokoh tidak bergetar.
 'use strict';
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d', { alpha: false });
 let VW = 320, VH = 180, SC = 4, DPR = 1, SEA = 0; // SEA: 0 hujan, 1 kemarau
-const IMG = {}, G = { mode: 'boot', t: 0, speed: 1, parts: [], tw: [], shake: 0, flash: 0, flashC: 'wh', touch: false };
+const IMG = {}, G = { mode: 'boot', t: 0, speed: 1, parts: [], tw: [], shake: 0, sx: 0, sy: 0, flash: 0, flashC: 'wh', touch: false };
 let S = null;
 const rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a), ri = n => Math.floor(Math.random() * n), pick = a => a[ri(a.length)];
+let SUB = false; const Q = v => SUB ? Math.round(v * SC) / SC : Math.round(v), snap = v => Math.round(v * SC) / SC;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t, R = Math.round;
 const ease = { lin: t => t, out: t => 1 - (1 - t) ** 3, in: t => t * t * t, io: t => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2 };
 function resize() {
   DPR = window.devicePixelRatio || 1; const w = Math.max(1, innerWidth * DPR), h = Math.max(1, innerHeight * DPR), l = w > h;
   SC = Math.max(1, Math.floor(Math.min(w / (l ? 300 : 178), h / (l ? 176 : 300)))); VW = Math.ceil(w / SC); VH = Math.ceil(h / SC);
-  cv.width = VW; cv.height = VH; cv.style.width = VW * SC / DPR + 'px'; cv.style.height = VH * SC / DPR + 'px'; ctx.imageSmoothingEnabled = false;
+  cv.width = VW * SC; cv.height = VH * SC; cv.style.width = VW * SC / DPR + 'px'; cv.style.height = VH * SC / DPR + 'px'; ctx.setTransform(SC, 0, 0, SC, 0, 0); ctx.imageSmoothingEnabled = false;
 }
 const wide = () => VW > VH * 1.1;
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const loadImg = (k, src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => { IMG[k] = i; ok(); }; i.onerror = () => no(Error('Could not load ' + src)); i.src = src; });
 const im = (k, se = SEA) => IMG[k + '_' + 'rd'[se]];
 const C = (n, se = SEA) => PAL[se][n] || n;
-const box = (x, y, w, h, c) => { ctx.fillStyle = C(c); ctx.fillRect(R(x), R(y), R(w), R(h)); };
+const box = (x, y, w, h, c) => { ctx.fillStyle = C(c); ctx.fillRect(Q(x), Q(y), R(w), R(h)); };
 function spr(n, x, y, o = {}) {
-  const f = SPR[n]; if (!f) return; x = R(x); y = R(y); const c = o.c || ctx, se = o.se ?? SEA, src = o.tint ? tinted(n, o.tint, se) : im('atlas', se), sx = o.tint ? 0 : f[0], sy = o.tint ? 0 : f[1];
+  const f = SPR[n]; if (!f) return; x = Q(x); y = Q(y); const c = o.c || ctx, se = o.se ?? SEA, src = o.tint ? tinted(n, o.tint, se) : im('atlas', se), sx = o.tint ? 0 : f[0], sy = o.tint ? 0 : f[1];
   let h = f[3]; if (o.cut) h = Math.max(1, h - o.cut);
   if (o.a !== undefined) c.globalAlpha = o.a;
   if (o.flip) { c.save(); c.translate(x, 0); c.scale(-1, 1); c.drawImage(src, sx, sy, f[2], h, -f[4], y - f[5], f[2], h); c.restore(); }
