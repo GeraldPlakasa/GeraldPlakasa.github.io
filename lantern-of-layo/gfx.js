@@ -17,8 +17,9 @@ function resize() {
 const wide = () => VW > VH * 1.1;
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const loadImg = (k, src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => { IMG[k] = i; ok(); }; i.onerror = () => no(Error('Could not load ' + src)); i.src = src; });
-const im = (k, se = SEA) => IMG[k + '_' + 'rd'[se]];
-const C = (n, se = SEA) => PAL[se][n] || n;
+let NT = false; // malam: dunia digambar dengan palet ketiga, menu tetap palet biasa
+const im = (k, se = SEA) => (NT && se === 0 && IMG[k + '_n']) || IMG[k + '_' + 'rd'[se]];
+const C = (n, se = SEA) => PAL[NT && se === 0 ? 2 : se][n] || n;
 const box = (x, y, w, h, c) => { ctx.fillStyle = C(c); ctx.fillRect(Q(x), Q(y), R(w), R(h)); };
 function spr(n, x, y, o = {}) {
   const f = SPR[n]; if (!f) return; x = Q(x); y = Q(y); const c = o.c || ctx, se = o.se ?? SEA, src = o.tint ? tinted(n, o.tint, se) : im('atlas', se), sx = o.tint ? 0 : f[0], sy = o.tint ? 0 : f[1];
@@ -30,7 +31,7 @@ function spr(n, x, y, o = {}) {
   if (o.a !== undefined) c.globalAlpha = 1;
 }
 const TINT = new Map();
-function tinted(n, col, se) { const k = n + col + se; let w = TINT.get(k); if (w) return w; const f = SPR[n]; w = mk(f[2], f[3]); const c = w.getContext('2d'); c.drawImage(im('atlas', se), f[0], f[1], f[2], f[3], 0, 0, f[2], f[3]); c.globalCompositeOperation = 'source-in'; c.fillStyle = C(col); c.fillRect(0, 0, f[2], f[3]); if (TINT.size > 90) TINT.clear(); TINT.set(k, w); return w; }
+function tinted(n, col, se) { const k = n + col + se + NT; let w = TINT.get(k); if (w) return w; const f = SPR[n]; w = mk(f[2], f[3]); const c = w.getContext('2d'); c.drawImage(im('atlas', se), f[0], f[1], f[2], f[3], 0, 0, f[2], f[3]); c.globalCompositeOperation = 'source-in'; c.fillStyle = C(col); c.fillRect(0, 0, f[2], f[3]); if (TINT.size > 90) TINT.clear(); TINT.set(k, w); return w; }
 const icon = (n, x, y, o) => { const f = SPR['i_' + n]; if (f) spr('i_' + n, x + f[4], y + f[5], o); }; // pojok kiri atas
 // ---- huruf ----
 const FC = {}; function fontCol(c) { c = C(c); if (FC[c]) return FC[c]; const i = IMG.font, w = mk(i.width, i.height), q = w.getContext('2d'); q.drawImage(i, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = c; q.fillRect(0, 0, i.width, i.height); return FC[c] = w; }
@@ -65,4 +66,6 @@ function drawFade() { if (FADE <= 0) return; if (FADE >= 1) { box(0, 0, VW, VH, 
 function drawFlash() { if (!G.flash) return; ctx.fillStyle = C(G.flashC); if (G.flash === 2) ctx.fillRect(0, 0, VW, VH); else for (let y = 0; y < VH; y += 2) ctx.fillRect(0, y, VW, 1); }
 // lingkaran bertangga untuk pergantian musim
 function circleClip(cx, cy, r) { ctx.beginPath(); cx = R(cx); cy = R(cy); const y0 = Math.max(0, cy - r), y1 = Math.min(VH, cy + r); for (let y = R(y0); y < y1; y += 2) { const d = y - cy, w = Math.sqrt(Math.max(0, r * r - d * d)) | 0; if (w) ctx.rect(cx - w, y, w * 2, 2); } ctx.clip(); }
+// gabungan beberapa lingkaran sekaligus (kolam cahaya lampu)
+function circlesClip(L) { ctx.beginPath(); for (let [cx, cy, r] of L) { cx = R(cx); cy = R(cy); for (let y = cy - r; y < cy + r; y += 2) { const d = y - cy, w = Math.sqrt(Math.max(0, r * r - d * d)) | 0; if (w) ctx.rect(cx - w, y, w * 2, 2); } } ctx.clip(); }
 function ring(cx, cy, r, c) { ctx.fillStyle = C(c); const n = Math.max(12, R(r * 6.3)); let px = 1e9, py = 1e9; for (let i = 0; i < n; i++) { const a = i / n * 6.2832, x = R(cx + Math.cos(a) * r), y = R(cy + Math.sin(a) * r); if (x !== px || y !== py) ctx.fillRect(x, y, 1, 1); px = x; py = y; } }
