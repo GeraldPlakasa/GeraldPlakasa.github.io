@@ -1,15 +1,16 @@
 // Peta: mini map di pojok dan peta besar. Yang tergambar hanya tempat yang pernah didatangi.
 // Peta kecil terbuka saat Upik memberi gambarnya (Prolog). Istirahat di lampu membuka daerah sekitarnya.
 'use strict';
-const MAPIDS = ['layo', 'lebak', 'talang', 'lebung', 'padang', 'gudang'];
+const MAPIDS = ['layo', 'lebak', 'muara', 'talang', 'akar', 'lebung', 'padang', 'gudang'];
 // warna tiap petak: satu nilai, atau [hujan, kemarau]
 const TC = { '.': 'gr2', ':': 'pt2', '~': 'wa0', '=': ['wa1', 'mu2'], r: ['wa1', 'mu2'], '%': 'lf2', '&': ['wa2', 'wa1'], '#': 'lf0', '-': 'wd3', '^': 'gr0', T: 'lf1', t: 'lf1', p: 'lf1', q: 'lf1', b: 'lf2', o: 'gy1', s: 'wd1', W: 'wd0', f: 'wd2', '+': ['wd3', 'mu0'], ' ': 'ink' };
 const ROOF = { house_a: 'rf2', house_a2: 'rf2', house_a3: 'rf2', house_a4: 'rf2', house_b: 'th2', house_b2: 'th2', snail: 'wh', langgar: 'gn2', shrine: 'yl2', stall: 'rd2', stall2: 'gn2', forge: 'gy1', hut: 'th2', hut2: 'th2', rainhouse: 'wh', sunk: 'rf1', bigtree: 'lf3' };
 const POI = {
   layo: [[34.5, 11.4, 'Rumah Nek', 'heal'], [22.6, 10.8, 'Rumah Siput', 'look'], [15, 17.6, 'Warung Bik Yah', 'koin'], [26.6, 17.6, 'Wak Besi', 'galah'], [34, 4, 'Makam Sang Pendiri', 'light'], [5.6, 10.8, 'Langgar', 'pip'], [37.6, 15.6, 'Dermaga Mang Baung', 'serkap'], [39.4, 24, 'Cek Ayu', 'kipas'], [4.6, 16.6, 'Kandang Ujang', 'susu']],
-  lebak: [[48.5, 6.4, 'Muara sungai', 'water'], [47.5, 38.4, 'Jalan ke lubuk', 'look']],
+  muara: [[21.6, 28.4, 'Pulau Antu Banyu', 'water']], akar: [[20, 4, 'Jantung pohon', 'wind']],
+  lebak: [[57.5, 7.6, 'Muara Berkabut', 'water'], [47.5, 38.4, 'Jalan ke lubuk', 'look']],
   talang: [[8.5, 6, 'Pohon tua', 'wind'], [30.6, 30.6, 'Warung Kebun', 'koin']],
-  lebung: [[21.5, 20.6, 'Tengah lubuk', 'mud']], padang: [[16, 8.6, 'Gudang Hujan', 'enter']], gudang: []
+  lebung: [[21.5, 20.6, 'Tengah lubuk', 'mud']], padang: [[16, 8.6, 'Gudang Hujan', 'enter']], gudang: [[14, 2.6, 'Tangga ke atas', 'enter']]
 };
 // ---- yang sudah dilihat: satu bit tiap petak ----
 const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
@@ -36,14 +37,14 @@ const miniOn = () => has('peta') && ASC[W.id];
 const miniR = () => S.opt.map ? [VW - 53, 26, 48, 38] : [VW - 24, 26, 19, 19];
 const inMini = (x, y) => { if (!miniOn()) return false; const [a, b, w, h] = miniR(); return x >= a - 4 && y >= b - 2 && y < b + h + 4; };
 function drawMini(g) {
-  if (!miniOn()) return; const [X, Y, w, h] = miniR(); if (!S.opt.map) { panel(X, Y, w, h); icon('peta', X + 4, Y + 4); return; }
+  if (!miniOn()) return; const [X, Y, w, h] = miniR(); if (!S.opt.map) { panel(X, Y, w, h); icon('peta', X + 4, Y + 4); if (!G.touch) cap('M', X - 12, Y + 4); return; }
   const k = W.id + SEA; if (W.mmk !== k) { W.mm = mapPic(W.id, W.seen, SEA); W.mmk = k; }
   const [mw, mh] = mapWH(W.id), z = 2, off = (p, s, m) => m * z <= s ? R((m * z - s) / 2) : clamp(R(p * z - s / 2), 0, m * z - s), ox = off(P.x / 16, w, mw), oy = off(P.y / 16, h, mh), at = (x, y) => [X + x * z - ox, Y + y * z - oy];
   panel(X - 2, Y - 2, w + 4, h + 4, { f: 'ink2', b: G.t - (W.mapNew ?? -99) < 9 && (G.t * 4 | 0) % 2 ? 'gold' : 'wh' }); ctx.save(); ctx.beginPath(); ctx.rect(X, Y, w, h); ctx.clip(); ctx.drawImage(W.mm, X - ox, Y - oy, mw * z, mh * z);
   const see = (x, y) => W.seen[(y | 0) * mw + (x | 0)];
   for (const q of W.lamps) if (see(q.x / 16, q.y / 16 - .1)) { const [x, y] = at(q.x / 16, q.y / 16); box(x - 1, y - 2, 2, 2, 'gold'); } if (S.f.turn) for (const q of W.posts) if (see(q.x / 16, q.y / 16 - .1)) { const [x, y] = at(q.x / 16, q.y / 16); box(x - 1, y - 3, 2, 1, 'wh'); box(x - 1, y - 2, 2, 2, 'rd1'); }
   for (const e of W.ents) if (e.mark && (!e.if || e.if()) && e.mark() === 1) { const [x, y] = at(e.x / 16, e.y / 16); dot(x, y - 1, 'or1', 2); }
-  const [px, py] = at(P.x / 16, P.y / 16); ctx.restore(); const t = goalAt(g); if (t) { const [x, y] = at(t[0], t[1]); gem(clamp(x, X + 4, X + w - 5), clamp(y, Y + 4, Y + h - 5)); } dot(px, py - 1, 'wh');
+  const [px, py] = at(P.x / 16, P.y / 16); ctx.restore(); const t = goalAt(g); if (t) { const [x, y] = at(t[0], t[1]); gem(clamp(x, X + 4, X + w - 5), clamp(y, Y + 4, Y + h - 5)); } dot(px, py - 1, 'wh'); if (G.touch) text('Peta', X + w + 2, Y + h + 4, 'wh', { al: 'r', ol: 1 }); else cap('M', X - 11, Y + h - 9);
 }
 // ---- peta besar ----
 function openMap() {
@@ -59,7 +60,7 @@ function openMap() {
       box(X - 3, Y - 2, fw + 6, fh + 4, 'yl0'); box(X - 2, Y - 3, fw + 4, fh + 6, 'yl0'); box(X - 2, Y - 2, fw + 4, fh + 4, 'gy2'); for (let j = 0; j < fh; j += 8) for (let i = (j >> 3) % 2 * 5; i < fw; i += 10) box(X + i, Y + j, 2, 1, 'gy1'); ctx.drawImage(c, X, Y, fw, fh);
       const see = (i, j) => a[clamp(j | 0, 0, mh - 1) * mw + clamp(i | 0, 0, mw - 1)];
       for (const [n, ox, oy] of MAPS[id].obj) { const i = ox / 16, j = oy / 16; if (n !== 'lamp' && !(n === 'wpost' && S.f.turn) || !see(i, j - .1)) continue; if (n === 'lamp') dot(X + i * z, Y + j * z - 2, 'gold', 2); else { const u = R(X + i * z), v = R(Y + j * z); box(u - 2, v - 6, 4, 7, 'ink'); box(u - 1, v - 5, 2, 5, 'wh'); box(u - 1, v - 4, 2, 1, 'rd1'); box(u - 1, v - 2, 2, 1, 'rd1'); } }
-      const pins = POI[id].filter(q => see(q[0], q[1])).map(q => [...q]); for (const e of WORLD[id].exits || []) { if (!e.to || !MAPS[e.to[0]].out && e.to[0] !== 'aula') continue; const i = clamp((e.r[0] + e.r[2]) / 2, 1.2, mw - 1.2), j = clamp((e.r[1] + e.r[3]) / 2, 1.2, mh - 1.2); if (see(i, j)) pins.push([i, j, 'Ke ' + WORLD[e.to[0]].name, i < 2 ? 'L' : i > mw - 2 ? 'cur' : j < 2 ? 'upa' : 'more']); }
+      const pins = POI[id].filter(q => see(q[0], q[1])).map(q => [...q]); for (const e of WORLD[id].exits || []) { if (!e.to || !MAPS[e.to[0]].out && e.to[0] !== 'aula' || e.if && !e.if()) continue; const i = clamp((e.r[0] + e.r[2]) / 2, 1.2, mw - 1.2), j = clamp((e.r[1] + e.r[3]) / 2, 1.2, mh - 1.2); if (see(i, j)) pins.push([i, j, 'Ke ' + WORLD[e.to[0]].name, i < 2 ? 'L' : i > mw - 2 ? 'cur' : j < 2 ? 'upa' : 'more']); }
       let foot = '', gi = -1; for (const [i, j, n, ic] of pins) { const u = R(X + i * z), v = R(Y + j * z), on = l.zone(u - 9, v - 9, 18, 18, () => AU.sfx('move')); if (on) { box(u - 8, v - 7, 16, 14, 'yl2'); box(u - 7, v - 8, 14, 16, 'yl2'); foot = n; } if (ic === 'L') spr('i_cur', u + 4, v - 4, { flip: true }); else if (ic === 'pip') dot(u, v, 'gn2', 5); else icon(ic, u - (ic === 'cur' ? 4 : ic === 'upa' || ic === 'more' ? 3 : 5), v - (ic === 'cur' ? 4 : ic === 'upa' || ic === 'more' ? 2 : 5)); }
       const g = goal(), t = here2 && ASC[W.id] ? goalAt(g) : g.at && g.at[0] === id ? [g.at[1], g.at[2]] : null; if (t) { const u = R(X + clamp(t[0], 1, mw - 1) * z), v = R(Y + clamp(t[1], 1, mh - 1) * z), on = l.zone(u - 7, v - 7, 14, 14, () => AU.sfx('move')); gi = l.z.length - 1; if (on) foot = g.s; gem(u, v); }
       if (here2) { const u = ASC[W.id] ? P.x / 16 : 34.5, v = ASC[W.id] ? P.y / 16 : 12.6; person('damar', 'd', 0, R(X + u * z), R(Y + v * z) + 5 + (G.t * 2 % 2 | 0), { cut: 8 }); }

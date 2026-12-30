@@ -17,9 +17,10 @@ function resize() {
 const wide = () => VW > VH * 1.1;
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const loadImg = (k, src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => { IMG[k] = i; ok(); }; i.onerror = () => no(Error('Could not load ' + src)); i.src = src; });
-let NT = false; // malam: dunia digambar dengan palet ketiga, menu tetap palet biasa
-const im = (k, se = SEA) => (NT && se === 0 && IMG[k + '_n']) || IMG[k + '_' + 'rd'[se]];
-const C = (n, se = SEA) => PAL[NT && se === 0 ? 2 : se][n] || n;
+let NT = 0; // palet dunia: 0 biasa, 1 gelap (malam, gua), 2 kabut. Menu selalu palet biasa
+const PSUF = [null, ['n', 'nd'], ['k', 'kd']];
+const im = (k, se = SEA) => (NT && IMG[k + '_' + PSUF[NT][se]]) || IMG[k + '_' + 'rd'[se]];
+const C = (n, se = SEA) => PAL[NT ? NT * 2 + se : se][n] || n;
 const box = (x, y, w, h, c) => { ctx.fillStyle = C(c); ctx.fillRect(Q(x), Q(y), R(w), R(h)); };
 function spr(n, x, y, o = {}) {
   const f = SPR[n]; if (!f) return; x = Q(x); y = Q(y); const c = o.c || ctx, se = o.se ?? SEA, src = o.tint ? tinted(n, o.tint, se) : im('atlas', se), sx = o.tint ? 0 : f[0], sy = o.tint ? 0 : f[1];
@@ -48,6 +49,8 @@ function panel(x, y, w, h, o = {}) {
   x = R(x); y = R(y); w = R(w); h = R(h); const b = o.b || 'wh', f = o.f || 'ink';
   box(x + 1, y, w - 2, h, 'ink'); box(x, y + 1, w, h - 2, 'ink'); box(x + 2, y + 1, w - 4, h - 2, b); box(x + 1, y + 2, w - 2, h - 4, b); box(x + 2, y + 2, w - 4, h - 4, f);
 }
+// tutup tombol papan ketik: huruf dalam kotak kecil
+function cap(s, x, y) { const w = tw_(s) + 6; x = R(x); y = R(y); box(x + 1, y, w - 2, 12, 'ink'); box(x, y + 1, w, 10, 'ink'); box(x + 1, y + 1, w - 2, 9, 'gy1'); box(x + 1, y + 1, w - 2, 8, 'wh'); text(s, x + 3, y + 1, 'ink'); return w; }
 const mat = (x, y, w) => { for (let i = 0; i < w; i += 4) { box(x + i, y, Math.min(4, w - i), 2, (i >> 2) % 2 ? 'mg1' : 'yl2'); } }; // jalur anyaman purun
 function bar(x, y, w, h, k, c, d = 'ink2') { box(x - 1, y - 1, w + 2, h + 2, 'ink'); box(x, y, w, h, d); if (k > 0) { const q = Math.max(1, R(w * clamp(k, 0, 1))); box(x, y, q, h, c); if (h > 2) box(x, y, q, 1, 'wh'), ctx.globalAlpha = 1; } }
 // ---- partikel ----
