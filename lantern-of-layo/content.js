@@ -30,7 +30,7 @@ const SK = {
 const HERO = {
   damar: { n: 'Damar', base: { hp: 64, jp: 16, atk: 13, mag: 9, def: 9, spd: 11 }, gr: { hp: 11.5, jp: 3, atk: 2.7, mag: 1.6, def: 1.7, spd: .5 }, sk: [[1, 'ember'], [2, 'thrust'], [4, 'sweep'], [6, 'kindle'], [8, 'flare'], [10, 'wild'], [13, 'deep'], ['seal3', 'jaw']], eq: { w: 'galah1', a: 'baju1', c: null } },
   seroja: { n: 'Seroja', base: { hp: 52, jp: 26, atk: 9, mag: 14, def: 7, spd: 12 }, gr: { hp: 8.8, jp: 5, atk: 1.6, mag: 2.8, def: 1.5, spd: .55 }, sk: [[1, 'broth'], [1, 'needle'], [3, 'weave'], [5, 'gust'], [7, 'mercy'], [9, 'wake'], [12, 'squall'], ['seal1', 'grief']], eq: { w: 'kipas1', a: 'baju1', c: null } },
-  tapah: { n: 'Tapah', base: { hp: 86, jp: 12, atk: 15, mag: 6, def: 12, spd: 8 }, gr: { hp: 14, jp: 2.5, atk: 2.9, mag: 1, def: 2.2, spd: .4 }, sk: [[1, 'slam'], [1, 'net'], [7, 'belly'], [9, 'hook'], [11, 'slide'], [13, 'stand'], ['seal2', 'roar']], eq: { w: 'serkap1', a: 'baju1', c: null } },
+  tapah: { n: 'Tapah', base: { hp: 86, jp: 12, atk: 15, mag: 6, def: 12, spd: 8 }, gr: { hp: 14, jp: 2.5, atk: 2.9, mag: 1, def: 2.2, spd: .4 }, sk: [[1, 'slam'], [1, 'net'], [7, 'belly'], [9, 'hook'], [11, 'slide'], [13, 'stand'], ['seal2', 'roar']], eq: { w: 'serkap2', a: 'baju1', c: null } },
 };
 const IT = {
   kemplang: { n: 'Kemplang', ic: 'kemplang', t: 'use', hp: 60, price: 15, d: 'Kerupuk ikan panggang. Pulihkan 60 HP.' },
@@ -39,7 +39,7 @@ const IT = {
   biji: { n: 'Biji Teratai', ic: 'biji', t: 'use', jp: 26, price: 34, d: 'Camilan rawa. Pulihkan 26 MP.' },
   daun: { n: 'Daun Sirih', ic: 'daun', t: 'use', cure: 1, price: 12, d: 'Dipakai saat Battle. Hapus Poison, Burn, Slow, dan Weak.' },
   garam: { n: 'Minyak Angin', ic: 'garam', t: 'use', rev: 1, price: 70, d: 'Oleskan ke teman yang KO. Dia bangun dengan setengah HP.' },
-  obor: { n: 'Obor Getah', ic: 'obor', t: 'bomb', el: 'fire', dmg: 65, price: 30, d: 'Dilempar saat Battle. Damage Fire ke semua musuh.' },
+  obor: { n: 'Obor Getah', ic: 'obor', t: 'bomb', el: 'fire', dmg: 46, price: 30, d: 'Dilempar saat Battle. Damage Fire ke semua musuh.' },
   salai: { n: 'Ikan Salai', ic: 'salai', t: 'use', hp: 320, price: 85, d: 'Ikan asap Bik Nona. Pulihkan 320 HP.' },
   besi: { n: 'Besi Tua', ic: 'besi', t: 'mat', price: 40, d: 'Bahan untuk memperkuat Weapon di Wak Besi.' },
   serat: { n: 'Serat Purun', ic: 'serat', t: 'mat', price: 36, d: 'Bahan untuk memperkuat Armor di Cek Ayu.' },
@@ -108,37 +108,38 @@ const ES = {
   wail: { n: 'Wail', k: 'mag', p: .75, t: 'all', st: 'weak', ch: .35 }, pull: { n: 'Pull Under', k: 'phys', p: 1.45, t: 'one', st: 'slow', ch: .4 }, tideC: { n: 'Air sungai tertarik mundur...', charge: 'tide' }, tide: { n: 'The River Comes', k: 'mag', p: 1.45, t: 'all', el: 'water' }, claw: { n: 'Claw', k: 'phys', p: 1.25, t: 'one' }, crouchC: { n: 'Kakek menahan napas...', charge: 'leap' }, leap: { n: 'The Leap', k: 'phys', p: 1.4, t: 'all' }, moonroar: { n: 'Roar', k: 'mag', p: .8, t: 'all', st: 'weak', ch: .4 }, jaws: { n: 'Old Jaws', k: 'phys', p: 1.5, t: 'one' }, tail: { n: 'Tail', k: 'phys', p: .85, t: 'all' }, sinkC: { n: 'Nyai Putih menyelam...', charge: 'rise' }, rise: { n: 'Rise', k: 'phys', p: 1.55, t: 'all' }, bask: { n: 'Bask', k: 'heal', p: .04, t: 'self' }, bid: { n: 'Lowball', k: 'mag', p: 1.25, t: 'one', st: 'weak', ch: .4 }, para: { n: 'Parasol', k: 'phys', p: 1.4, t: 'one' }, shade: { n: 'Fine Print', k: 'mag', p: .85, t: 'all', st: 'slow', ch: .35 }, dryup: { n: 'closes his ledger. The water leaves.', turn: 1 }, glare: { n: 'Noon', k: 'mag', p: .85, t: 'all', el: 'fire', st: 'burn', ch: .3 }, crush: { n: 'Cracked Fist', k: 'phys', p: 1.5, t: 'one' }, hundredC: { n: 'Sang Kemarau menarik napas panjang...', charge: 'hundred' }, hundred: { n: 'Hundred Dry Days', k: 'mag', p: 1.5, t: 'all', el: 'fire' },
 };
 const EN = {
-  betok: { n: 'Betok', hp: 40, atk: 11, mag: 8, def: 5, spd: 10, xp: 16, g: 8, sh: 2, wk: ['wind', 'fire'], ai: [[3, 'hit'], [1, 'spine']], drop: ['kemplang', .2] },
-  lintah: { n: 'Lintah Rawa', hab: 'wet', hp: 48, atk: 11, mag: 11, def: 3, spd: 7, xp: 17, g: 8, sh: 2, wk: ['fire', 'hit'], ai: [[2, 'hit'], [2, 'drain']], drop: ['daun', .25] },
-  kumpai: { n: 'Rumput Hidup', hab: 'wet', hp: 81, atk: 16, mag: 14, def: 8, spd: 6, xp: 24, g: 11, sh: 3, wk: ['fire', 'wind'], ai: [[3, 'hit'], [1, 'lash'], [2, 'choke']], drop: ['biji', .2] },
-  toman: { n: 'Toman', hab: 'wet', hp: 106, atk: 21, mag: 9, def: 8, spd: 14, xp: 30, g: 14, sh: 3, wk: ['mud', 'wind'], ai: [[3, 'hit'], [2, 'gulp']], drop: ['kemplang', .35] },
-  apilebak: { n: 'Api Lebak', hab: 'dry', hp: 64, atk: 13, mag: 16, def: 6, spd: 13, xp: 25, g: 12, sh: 2, wk: ['water', 'mud'], rs: ['fire'], ai: [[1, 'hit'], [3, 'scorch'], [1, 'spread']], drop: ['obor', .3] },
-  beruk: { n: 'Beruk Pencuri', hp: 142, atk: 29, mag: 12, def: 10, spd: 17, xp: 32, g: 34, sh: 2, wk: ['hit', 'fire'], ai: [[3, 'hit'], [2, 'steal']], drop: ['kemplang', .4] },
-  celeng: { n: 'Celeng Arang', hab: 'dry', hp: 187, atk: 33, mag: 10, def: 13, spd: 11, xp: 37, g: 18, sh: 3, wk: ['water', 'wind'], ai: [[3, 'hit'], [2, 'gore']], drop: ['pindangk', .15] },
-  kelabang: { n: 'Kelabang Karat', hab: 'dry', hp: 158, atk: 30, mag: 18, def: 16, spd: 13, xp: 36, g: 18, sh: 3, wk: ['fire', 'water'], ai: [[2, 'hit'], [3, 'sting']], drop: ['daun', .4] },
-  tedung: { n: 'Ular Tedung', hp: 158, atk: 32, mag: 28, def: 9, spd: 16, xp: 38, g: 20, sh: 2, wk: ['wind', 'hit'], ai: [[2, 'hit'], [2, 'spit'], [1, 'sway']], drop: ['daun', .4] },
-  labi: { n: 'Labi-labi', hab: 'wet', hp: 292, atk: 45, mag: 18, def: 28, spd: 7, xp: 56, g: 32, sh: 4, wk: ['mud', 'fire'], ai: [[3, 'hit'], [1, 'shell'], [2, 'snap']], drop: ['pindangk', .25] },
-  buaya: { n: 'Buaya Muda', hab: 'wet', hp: 354, atk: 51, mag: 15, def: 18, spd: 11, xp: 64, g: 36, sh: 3, wk: ['wind', 'fire'], ai: [[3, 'hit'], [2, 'roll']], drop: ['pindangk', .3] },
-  hanyut: { n: 'Roh Hanyut', hab: 'wet', hp: 270, atk: 32, mag: 49, def: 12, spd: 14, xp: 60, g: 30, sh: 3, wk: ['hit', 'wind'], rs: ['water'], ai: [[1, 'hit'], [3, 'lure'], [2, 'cold']], drop: ['biji', .35] },
-  tempayan: { n: 'Tempayan Hujan', hab: 'dry', hp: 462, atk: 58, mag: 52, def: 30, spd: 8, xp: 86, g: 52, sh: 4, wk: ['hit', 'mud'], rs: ['water'], ai: [[3, 'hit'], [2, 'pour']], drop: ['biji', .4] },
-  kerani: { n: 'Kerani Kertas', hab: 'dry', hp: 392, atk: 42, mag: 62, def: 18, spd: 17, xp: 84, g: 60, sh: 3, wk: ['fire', 'water'], ai: [[1, 'hit'], [3, 'stamp'], [2, 'audit']], drop: ['garam', .2] },
-  debu: { n: 'Penjaga Debu', hab: 'dry', hp: 518, atk: 66, mag: 25, def: 24, spd: 12, xp: 94, g: 64, sh: 4, wk: ['water', 'wind'], ai: [[3, 'hit'], [2, 'choked'], [1, 'repo']], drop: ['pindangm', .2] },
-  kepiting: { n: 'Kepiting Bakau', hp: 78, atk: 19, mag: 8, def: 16, spd: 8, xp: 28, g: 13, sh: 3, wk: ['fire', 'mud'], ai: [[3, 'hit'], [1, 'shell'], [2, 'snap']], drop: ['kemplang', .3] },
-  kalong: { n: 'Kalong', hp: 118, atk: 27, mag: 22, def: 8, spd: 19, xp: 33, g: 16, sh: 2, wk: ['wind', 'hit'], ai: [[3, 'hit'], [2, 'drain'], [1, 'sway']], drop: ['biji', .25] },
+  betok: { n: 'Betok', hp: 40, atk: 10, mag: 7, def: 5, spd: 10, xp: 16, g: 8, sh: 2, wk: ['wind', 'fire'], ai: [[3, 'hit'], [1, 'spine']], drop: ['kemplang', .2] },
+  lintah: { n: 'Lintah Rawa', hab: 'wet', hp: 48, atk: 10, mag: 10, def: 3, spd: 7, xp: 17, g: 8, sh: 2, wk: ['fire', 'hit'], ai: [[2, 'hit'], [2, 'drain']], drop: ['daun', .25] },
+  kumpai: { n: 'Rumput Hidup', hab: 'wet', hp: 232, atk: 19, mag: 17, def: 8, spd: 6, xp: 24, g: 11, sh: 3, wk: ['fire', 'wind'], ai: [[3, 'hit'], [1, 'lash'], [2, 'choke']], drop: ['biji', .2] },
+  toman: { n: 'Toman', hab: 'wet', hp: 303, atk: 25, mag: 11, def: 8, spd: 14, xp: 30, g: 14, sh: 3, wk: ['mud', 'wind'], ai: [[3, 'hit'], [2, 'gulp']], drop: ['kemplang', .35] },
+  apilebak: { n: 'Api Lebak', hab: 'dry', hp: 86, atk: 11, mag: 14, def: 6, spd: 13, xp: 25, g: 12, sh: 2, wk: ['water', 'mud'], rs: ['fire'], ai: [[1, 'hit'], [3, 'scorch'], [1, 'spread']], drop: ['obor', .3] },
+  beruk: { n: 'Beruk Pencuri', hp: 375, atk: 31, mag: 13, def: 10, spd: 17, xp: 32, g: 34, sh: 2, wk: ['hit', 'fire'], ai: [[3, 'hit'], [2, 'steal']], drop: ['kemplang', .4] },
+  celeng: { n: 'Celeng Arang', hab: 'dry', hp: 490, atk: 35, mag: 11, def: 13, spd: 11, xp: 37, g: 26, sh: 3, wk: ['water', 'wind'], ai: [[3, 'hit'], [2, 'gore']], drop: ['pindangk', .15] },
+  kelabang: { n: 'Kelabang Karat', hab: 'dry', hp: 420, atk: 32, mag: 19, def: 16, spd: 13, xp: 36, g: 26, sh: 3, wk: ['fire', 'water'], ai: [[2, 'hit'], [3, 'sting']], drop: ['daun', .4] },
+  tedung: { n: 'Ular Tedung', hp: 420, atk: 34, mag: 30, def: 9, spd: 16, xp: 38, g: 28, sh: 2, wk: ['wind', 'hit'], ai: [[2, 'hit'], [2, 'spit'], [1, 'sway']], drop: ['daun', .4] },
+  labi: { n: 'Labi-labi', hab: 'wet', hp: 1010, atk: 64, mag: 26, def: 28, spd: 7, xp: 56, g: 48, sh: 4, wk: ['mud', 'fire'], ai: [[3, 'hit'], [1, 'shell'], [2, 'snap']], drop: ['pindangk', .25] },
+  buaya: { n: 'Buaya Muda', hab: 'wet', hp: 1220, atk: 73, mag: 21, def: 18, spd: 11, xp: 64, g: 52, sh: 3, wk: ['wind', 'fire'], ai: [[3, 'hit'], [2, 'roll']], drop: ['pindangk', .3] },
+  hanyut: { n: 'Roh Hanyut', hab: 'wet', hp: 930, atk: 46, mag: 70, def: 12, spd: 14, xp: 60, g: 46, sh: 3, wk: ['hit', 'wind'], rs: ['water'], ai: [[1, 'hit'], [3, 'lure'], [2, 'cold']], drop: ['biji', .35] },
+  tempayan: { n: 'Tempayan Hujan', hab: 'dry', hp: 1220, atk: 54, mag: 48, def: 30, spd: 8, xp: 86, g: 78, sh: 4, wk: ['hit', 'mud'], rs: ['water'], ai: [[3, 'hit'], [2, 'pour']], drop: ['biji', .4] },
+  kerani: { n: 'Kerani Kertas', hab: 'dry', hp: 1040, atk: 39, mag: 58, def: 18, spd: 17, xp: 84, g: 86, sh: 3, wk: ['fire', 'water'], ai: [[1, 'hit'], [3, 'stamp'], [2, 'audit']], drop: ['garam', .2] },
+  debu: { n: 'Penjaga Debu', hab: 'dry', hp: 1370, atk: 62, mag: 23, def: 24, spd: 12, xp: 94, g: 92, sh: 4, wk: ['water', 'wind'], ai: [[3, 'hit'], [2, 'choked'], [1, 'repo']], drop: ['pindangm', .2] },
+  kepiting: { n: 'Kepiting Bakau', hp: 223, atk: 23, mag: 10, def: 16, spd: 8, xp: 28, g: 13, sh: 3, wk: ['fire', 'mud'], ai: [[3, 'hit'], [1, 'shell'], [2, 'snap']], drop: ['kemplang', .3] },
+  kalong: { n: 'Kalong', hp: 430, atk: 35, mag: 28, def: 8, spd: 19, xp: 33, g: 24, sh: 2, wk: ['wind', 'hit'], ai: [[3, 'hit'], [2, 'drain'], [1, 'sway']], drop: ['biji', .25] },
   tikus: { n: 'Tikus Lumbung', hp: 26, atk: 9, mag: 5, def: 3, spd: 12, xp: 12, g: 6, sh: 2, wk: ['hit', 'fire'], ai: [[4, 'hit'], [1, 'gnaw']], drop: ['kemplang', .3] },
-  penagih: { n: 'Penagih', boss: 1, hab: 'dry', hp: 1180, atk: 27, mag: 27, def: 11, spd: 12, xp: 170, g: 130, sh: 5, wk: ['fire', 'hit'], ai: [[3, 'hit'], [2, 'stamp'], [2, 'fee'], [1, 'audit']] },
-  jurutakar: { n: 'Juru Takar', boss: 1, hab: 'wet', hp: 3000, atk: 48, mag: 44, def: 19, spd: 12, xp: 420, g: 260, sh: 5, wk: ['hit', 'mud'], rs: ['water'], ai: [[3, 'hit'], [2, 'dipper'], [2, 'pour'], [1, 'fee']] },
-  kepitingraja: { n: 'Kepiting Raja', boss: 1, hp: 820, atk: 27, mag: 14, def: 22, spd: 9, xp: 190, g: 160, sh: 6, wk: ['fire', 'mud'], ai: [[3, 'hit'], [2, 'snap'], [1, 'shell']] },
-  celengtua: { n: 'Celeng Tua', boss: 1, hab: 'dry', hp: 2250, atk: 44, mag: 14, def: 19, spd: 14, xp: 340, g: 240, sh: 5, wk: ['water', 'wind'], ai: [[3, 'hit'], [3, 'gore'], [1, 'tail']] },
-  labibuta: { n: 'Labi Buta', boss: 1, hab: 'wet', hp: 3300, atk: 58, mag: 26, def: 34, spd: 7, xp: 560, g: 340, sh: 6, wk: ['mud', 'fire'], ai: [[3, 'hit'], [2, 'snap'], [2, 'roll'], [1, 'shell']] },
-  tomantua: { n: 'Toman Tua', boss: 1, hab: 'wet', hp: 620, atk: 27, mag: 12, def: 10, spd: 12, xp: 130, g: 80, sh: 4, wk: ['mud', 'wind'], ai: [[3, 'hit'], [3, 'gulp'], [1, 'tail']] },
-  jurukur: { n: 'Juru Ukur', boss: 1, hab: 'dry', hp: 1480, atk: 40, mag: 38, def: 15, spd: 13, xp: 210, g: 160, sh: 4, wk: ['fire', 'hit'], ai: [[3, 'hit'], [2, 'stamp'], [2, 'audit'], [1, 'shell']] },
-  antubanyu: { n: 'Antu Banyu', boss: 1, hab: 'wet', hp: 800, atk: 23, mag: 24, def: 9, spd: 11, xp: 130, g: 120, sh: 5, wk: ['fire', 'wind'], rs: ['water'], ai: [[3, 'pull'], [2, 'wail'], [2, 'tideC']] },
-  belang: { n: 'Kakek', boss: 1, hab: 'dry', hp: 2650, atk: 43, mag: 37, def: 16, spd: 15, xp: 300, g: 240, sh: 5, wk: ['water', 'mud'], ai: [[4, 'claw'], [2, 'moonroar'], [2, 'crouchC']] },
-  putih: { n: 'Nyai Putih', boss: 1, hab: 'wet', hp: 4300, atk: 68, mag: 55, def: 24, spd: 11, xp: 560, g: 400, sh: 6, wk: ['wind', 'fire'], rs: ['water'], ai: [[3, 'jaws'], [2, 'tail'], [2, 'sinkC'], [1, 'bask']] },
-  tuan: { n: 'Tuan Kemarau', boss: 1, hab: 'dry', hp: 4000, atk: 67, mag: 71, def: 24, spd: 16, xp: 0, g: 0, sh: 5, wk: ['hit', 'water'], ai: [[3, 'para'], [3, 'bid'], [2, 'shade']] },
-  kemarau: { n: 'Sang Kemarau', boss: 1, hab: 'dry', hp: 7000, atk: 89, mag: 86, def: 27, spd: 13, xp: 900, g: 0, sh: 7, wk: ['water', 'mud'], rs: ['fire'], ai: [[3, 'crush'], [3, 'glare'], [2, 'hundredC']] },
+  penagih: { n: 'Penagih', boss: 1, hab: 'dry', hp: 1530, atk: 48, mag: 48, def: 11, spd: 12, xp: 170, g: 190, sh: 5, wk: ['fire', 'hit'], ai: [[3, 'hit'], [2, 'stamp'], [2, 'fee'], [1, 'audit']] },
+  jurutakar: { n: 'Juru Takar', boss: 1, hab: 'wet', hp: 4450, atk: 85, mag: 78, def: 19, spd: 12, xp: 420, g: 400, sh: 5, wk: ['hit', 'mud'], rs: ['water'], ai: [[3, 'hit'], [2, 'dipper'], [2, 'pour'], [1, 'fee']] },
+  kepitingraja: { n: 'Kepiting Raja', boss: 1, hp: 780, atk: 46, mag: 24, def: 22, spd: 9, xp: 190, g: 160, sh: 6, wk: ['fire', 'mud'], ai: [[3, 'hit'], [2, 'snap'], [1, 'shell']] },
+  celengtua: { n: 'Celeng Tua', boss: 1, hab: 'dry', hp: 2900, atk: 65, mag: 21, def: 19, spd: 14, xp: 340, g: 240, sh: 5, wk: ['water', 'wind'], ai: [[3, 'hit'], [3, 'gore'], [1, 'tail']] },
+  labibuta: { n: 'Labi Buta', boss: 1, hab: 'wet', hp: 4350, atk: 81, mag: 36, def: 34, spd: 7, xp: 560, g: 340, sh: 6, wk: ['mud', 'fire'], ai: [[3, 'hit'], [2, 'snap'], [2, 'roll'], [1, 'shell']] },
+  tomantua: { n: 'Toman Tua', boss: 1, hab: 'wet', hp: 750, atk: 37, mag: 17, def: 10, spd: 12, xp: 130, g: 100, sh: 4, wk: ['mud', 'wind'], ai: [[3, 'hit'], [3, 'gulp'], [1, 'tail']] },
+  jurukur: { n: 'Juru Ukur', boss: 1, hab: 'dry', hp: 4200, atk: 82, mag: 78, def: 15, spd: 13, xp: 210, g: 240, sh: 4, wk: ['fire', 'hit'], ai: [[3, 'hit'], [2, 'stamp'], [2, 'audit'], [1, 'shell']] },
+  antubanyu: { n: 'Antu Banyu', boss: 1, hab: 'wet', hp: 1110, atk: 42, mag: 44, def: 9, spd: 11, xp: 130, g: 180, sh: 5, wk: ['fire', 'wind'], rs: ['water'], ai: [[3, 'pull'], [2, 'wail'], [2, 'tideC']] },
+  belang: { n: 'Kakek', boss: 1, hab: 'dry', hp: 4750, atk: 79, mag: 68, def: 16, spd: 15, xp: 300, g: 360, sh: 5, wk: ['water', 'mud'], ai: [[4, 'claw'], [2, 'moonroar'], [2, 'crouchC']] },
+  putih: { n: 'Nyai Putih', boss: 1, hab: 'wet', hp: 7500, atk: 91, mag: 74, def: 24, spd: 11, xp: 560, g: 640, sh: 6, wk: ['wind', 'fire'], rs: ['water'], ai: [[3, 'jaws'], [2, 'tail'], [2, 'sinkC'], [1, 'bask']] },
+  tuan: { n: 'Tuan Kemarau', boss: 1, hab: 'dry', hp: 7950, atk: 103, mag: 109, def: 24, spd: 16, xp: 0, g: 0, sh: 5, wk: ['hit', 'water'], ai: [[3, 'para'], [3, 'bid'], [2, 'shade']] },
+  kemarau: { n: 'Sang Kemarau', boss: 1, hab: 'dry', hp: 10800, atk: 102, mag: 98, def: 27, spd: 13, xp: 900, g: 0, sh: 7, wk: ['water', 'mud'], rs: ['fire'], ai: [[3, 'crush'], [3, 'glare'], [2, 'hundredC']] },
 };
+const SUSUL = [.22, .13, .07]; // kenaikan HP, ATK/MAG, DEF boss buruan per level di atas saran
 const STN = { poison: 'Poison', burn: 'Burn', slow: 'Slow', weak: 'Weak', atkUp: 'ATK Up', defUp: 'DEF Up', taunt: 'Big Belly' }, GOOD = new Set(['atkUp', 'defUp', 'taunt']);
 const need = l => Math.floor(16 * Math.pow(l, 1.3));
 // ---- upgrade: menempel di slot tiap pahlawan, jadi tidak hilang waktu ganti barang ----
@@ -149,4 +150,4 @@ const MAT = { betok: ['serat', .1], lintah: ['serat', .22], kumpai: ['serat', .3
 function statOf(m) { const h = HERO[m.id], s = {}; for (const k in h.base) s[k] = Math.round(h.base[k] + h.gr[k] * (m.lv - 1)); for (const q of Object.values(m.eq || {})) if (q) for (const k in s) s[k] += IT[q][k] || 0; if (m.eq && m.eq.w) s[m.id === 'seroja' ? 'mag' : 'atk'] += UPW[upLv(m, 'w')]; if (m.eq && m.eq.a) { s.def += UPD[upLv(m, 'a')]; s.hp += UPH[upLv(m, 'a')]; } return s; }
 const skillsOf = m => HERO[m.id].sk.filter(([l]) => typeof l === 'number' ? l <= m.lv : (S.f.seal || 0) >= +l.slice(4)).map(([, s]) => s);
 const newHero = (id, lv) => { const m = { id, lv, xp: 0, eq: { ...HERO[id].eq }, up: { w: 0, a: 0 }, hp: 1, jp: 1 }; const s = statOf(m); m.hp = s.hp; m.jp = s.jp; return m; };
-function dmgCalc(a, d, sk, o = {}) { const A = (sk.k === 'mag' ? a.mag : a.atk) * (a.st.atkUp ? 1.3 : 1) * (a.st.weak ? .72 : 1), D = d.def * (d.st.defUp ? 1.45 : 1) * (sk.k === 'mag' ? .8 : 1); let v = A * (sk.p || 1) * 2 * A / (A + D * 1.35); if (o.weak) v *= 1.35; if (o.resist) v *= .55; if (d.broken) v *= 1.55; if (d.guard || d.st.taunt) v *= .5; v *= .93 + Math.random() * .14; return Math.max(1, Math.round(v * (o.mul || 1))); }
+function dmgCalc(a, d, sk, o = {}) { const A = (sk.k === 'mag' ? a.mag : a.atk) * (a.st.atkUp ? 1.3 : 1) * (a.st.weak ? .72 : 1), D = d.def * (d.st.defUp ? 1.45 : 1) * (sk.k === 'mag' ? .8 : 1); let v = A * (sk.p || 1) * 2 * A / (A + D * 1.35); if (o.weak) v *= 1.35; if (o.resist) v *= .55; if (d.broken) v *= 1.55; if (d.guard) v *= .38; else if (d.st.taunt) v *= .5; v *= .93 + Math.random() * .14; return Math.max(1, Math.round(v * (o.mul || 1))); }

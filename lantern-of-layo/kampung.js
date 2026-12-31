@@ -100,13 +100,15 @@ async function siapYah() {
 }
 async function tambal() {
   await talk([['baung', 'Lengkap semua? Bagus. Sini getahnya, Mang panaskan dulu.', 's']]); S.bag.damarg = 0; await ketuk(3, 'Oleskan getahnya', [41.2, 14.2], 'thud');
-  await talk([['baung', 'Beres. Bocornya tinggal satu.'], ['damar', 'Yang satu itu nggak sekalian, Mang?'], ['baung', 'Biar. Sudah tiga puluh tahun. Sudah kayak keluarga.', 's']]); S.f.boat = 1; AU.sfx('item'); toast('Dapat perahu! Jalan ke air untuk naik.', 'perahu', 4);
-  await talk([['baung', 'Oh iya, Mang titip satu. Seroja dari pagi belum pulang dari rawa.', 'x'], ['baung', 'Kalau ketemu, ajak pulang, ya.']]); adv(3); await babak(2); AU.music(W.d.music);
+  await talk([['baung', 'Beres. Bocornya tinggal satu.'], ['damar', 'Yang satu itu nggak sekalian, Mang?'], ['baung', 'Biar. Sudah tiga puluh tahun. Sudah kayak keluarga.', 's']]); S.f.boat = 1; AU.sfx('item'); toast(SEA ? 'Dapat perahu! Naikkan airnya dulu di tiang belang.' : 'Dapat perahu! Jalan ke air untuk naik.', 'perahu', 4);
+  await talk([['baung', 'Oh iya, Mang titip satu. Seroja dari pagi belum pulang dari rawa.', 'x'], ['baung', 'Kalau ketemu, ajak pulang, ya.'], ...(SEA ? [['baung', 'Tapi airnya surut, tuh. Panggil dulu di tiang belang, baru perahunya bisa jalan.', 's']] : [])]); adv(3); await babak(2); AU.music(W.d.music);
 }
 // ================= pulang ke Layo =================
+// air yang dipanggil Damar cuma tahan sebentar. Dipakai sebelum adegan yang bercerita soal lumpur, supaya gambarnya cocok dengan dialognya
+async function surutLagi() { if (SEA !== 0) return; await tell('Air yang tadi kamu panggil pelan-pelan surut lagi. Tanpa hujan, tahannya memang cuma sebentar.'); await turnWater(P.x, P.y, 1); unstick(); }
 async function layoPulang() {
   if (S.st === 4.1) {
-    await wait(300); const X = Math.min(P.x / 16, 44), e = act('gadis', X - 8, 14, 'r'); await walkTo(e, X - 1.5, P.y / 16 + .1, 110); P.dir = 'l'; await talk([['gadis', 'Kak Damar! Ada orang kertas di Pasar Hilir!', 'x'], ['seroja', 'Orang apa?'], ['gadis', 'Kertas! Mukanya kertas! Dia mau bawa perahunya Kak Mina!', 'x'], ['damar', 'Perahunya kan di lumpur. Mau dibawa ke mana?'], ['gadis', 'Dia juga bingung. Tapi dia tulis-tulis terus!', 'x']]);
+    await wait(300); await surutLagi(); const X = Math.min(P.x / 16, 44), e = act('gadis', X - 8, 14, 'r'); await walkTo(e, X - 1.5, P.y / 16 + .1, 110); P.dir = 'l'; await talk([['gadis', 'Kak Damar! Ada orang kertas di Pasar Hilir!', 'x'], ['seroja', 'Orang apa?'], ['gadis', 'Kertas! Mukanya kertas! Dia mau bawa perahunya Kak Mina!', 'x'], ['damar', 'Perahunya kan di lumpur. Mau dibawa ke mana?'], ['gadis', 'Dia juga bingung. Tapi dia tulis-tulis terus!', 'x']]);
     walkTo(e, X - 12, 14, 110).then(() => off(e)); await babak(3); AU.music(W.d.music); adv(4.2); return;
   }
   if (S.st === 6.1) {
@@ -118,7 +120,7 @@ async function layoPulang() {
 // ================= Babak 3: Buku Utang =================
 const pg = (s, ex) => ['penagih', s, ex];
 async function penagihScene() {
-  AU.music(null); await talk([pg('Perahu ini parkir di lumpur. Lumpurnya milik Tuan Kemarau. Sewanya sepuluh koin sehari.'), ['mina', 'Kemarin ini air! Aku nggak parkir, aku terdampar!', 'x'], pg('Terdampar lebih mahal. Lima belas.'), ['seroja', 'Kalau nggak bisa bayar?'], pg('Perahunya kami angkut. Bukunya juga. Kami suka buku.', 's'), ['mina', 'Buku Emak jangan!', 'x']]);
+  await surutLagi(); AU.music(null); await talk([pg('Perahu ini parkir di lumpur. Lumpurnya milik Tuan Kemarau. Sewanya sepuluh koin sehari.'), ['mina', 'Kemarin ini air! Aku nggak parkir, aku terdampar!', 'x'], pg('Terdampar lebih mahal. Lima belas.'), ['seroja', 'Kalau nggak bisa bayar?'], pg('Perahunya kami angkut. Bukunya juga. Kami suka buku.', 's'), ['mina', 'Buku Emak jangan!', 'x']]);
   const c = await pilih('Penagih menunggu', ['Berapa semuanya?', 'Pergi dari sini']); await talk(c ? [['damar', 'Pergi. Dia nggak berutang apa-apa.', 'x'], pg('Semua orang berutang. Yang beda cuma tanggalnya.')] : [pg('Dihitung sejak hari pertama ada air di sini. Dua ratus tahun.'), pg('Tujuh ratus tiga puluh ribu koin. Bisa dicicil.', 's'), ['seroja', 'Mar. Pukul saja.', 'x']]);
   if (!await siap(6)) { AU.music(W.d.music); return; } if (await battle(['penagih'], { bg: 'lebak', music: 'boss' }) !== 'win') return wakeUp(); S.f.pn = 1; const e = W.ents.find(q => q.spr === 'penagih');
   await talk([[null, 'Kertasnya berhamburan. Isinya tagihan untuk orang yang sudah meninggal.'], pg('Tagihannya... tetap... berjalan...', 'x'), ['mina', 'Ya sudah, sana. Jalan juga yang jauh.', 's']]); if (e) { e.if = null; e.mark = null; walkTo(e, 13, 9.4, 80).then(() => walkTo(e, 13, -1, 90)).then(() => off(e)); }

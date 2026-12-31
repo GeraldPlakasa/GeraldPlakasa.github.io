@@ -23,13 +23,32 @@ function proGoal() {
     ['Lihat lelang rawa', 'Sekampung kumpul di depan Rumah Siput. Cari Pesirah.', ['layo', 25.2, 14]]][S.st + 12];
 }
 // ---- alat adegan ----
-// ketukan pelan: orang mengenal lingkaran ini di sini dulu, sebelum dipakai di Battle
+// ketukan pelan: orang mengenal lingkaran ini di sini dulu, sebelum dipakai di Battle.
+// Pertama kali (S.f.kt belum ada) urutannya: dicontohkan dua kali, lalu dicoba dengan lingkaran yang berhenti menunggu, baru sungguhan.
+// Sesudah itu selalu ada aba-aba sebentar, jadi lingkarannya tidak pernah muncul mendadak.
+const tombolKetuk = (x, y, tekan) => { if (G.touch) { icon('hand', x - 5, y + (tekan ? 0 : 3)); } else cap('Z', x - 6, y + (tekan ? 2 : 0)); };
 function ketuk(n, label, at, sf, need = 0) {
   if (G.bot || S.opt.tap === 'auto') return wait(300).then(() => n); return new Promise(done => {
-    let i = 0, hit = 0, k = 0, res = -1, hold = 0; const w = S.opt.tap === 'easy' ? 1.8 : 1.3, l = new Layer({
-      cls: 'ketuk', draw() { const x = R(at[0] * 16 - W.cam.x), y = R(at[1] * 16 - W.cam.y), r = R(lerp(32, 8, Math.min(1, k / .8))), s = `${label} ${Math.min(n, i + 1)}/${n}`, q = G.touch ? 'Ketuk pas kedua lingkarannya bertemu' : 'Tekan Z pas kedua lingkarannya bertemu', L = wrap(q, VW - 30), pw = Math.max(tw_(s), ...L.map(tw_)) + 18, ph = 17 + L.length * 11, py = VH - ph - 10; ring(x, y, 9, 'ink'); ring(x, y, 8, 'wh'); if (res < 0) { ring(x, y, r + 2, 'ink'); ring(x, y, r + 1, 'gold'); ring(x, y, r, 'gold'); } else text(res ? 'Pas!' : 'Meleset', x, y - 24, res ? 'gold' : 'gy2', { al: 'c', ol: 1 }); panel((VW - pw) / 2, py, pw, ph); text(s, VW / 2, py + 5, 'yl2', { al: 'c' }); L.forEach((t, j) => text(t, VW / 2, py + 16 + j * 11, 'gy2', { al: 'c' })); },
-      step(dt) { if (res >= 0) { if ((hold -= dt) < 0) { if (res || !need) i++; res = -1; k = 0; if (i >= n) { l.close(); done(hit); } } return; } k += dt / 1.05; if (k >= 1.02) { res = 0; hold = .45; } },
-      key(q) { if (q === 'ok' && res < 0 && k > .12) { res = Math.abs(k - .8) < .13 * w ? 1 : 0; hold = .45; if (res) { hit++; AU.sfx('good'); AU.sfx(sf); burst(at[0] * 16, at[1] * 16, 9, ['wa3', 'wh', 'bl2'], { v: 55, up: 30 }); } else AU.sfx('no'); } }, tap() { l.key('ok'); return true; }
+    const ajar = !S.f.kt, w = S.opt.tap === 'easy' ? 1.8 : 1.3, H = []; let fase = ajar ? 'lihat' : 'siap', T = 0, k = 0, i = 0, hit = 0, res = -1, hold = 0, ulang = 0, dini = 0; const ke = f => { fase = f; T = 0; k = 0; res = -1; dini = 0; }, cis = () => { AU.sfx(sf); burst(at[0] * 16, at[1] * 16, 9, ['wa3', 'wh', 'bl2'], { v: 55, up: 30 }); };
+    const kata = () => fase === 'lihat' ? ['Lihat dulu', 'Lingkaran kuning mengecil ke yang putih. ' + (G.touch ? 'Ketuk' : 'Tekan Z') + ' pas keduanya menempel.'] : fase === 'coba' ? res > 0 ? ['Nah, begitu!', 'Itu saja caranya.'] : k >= .72 ? ['Sekarang!', G.touch ? 'Ketuk layar di mana saja.' : 'Tekan Z.'] : [dini ? 'Belum, tunggu dulu' : 'Coba sekali', 'Tunggu sampai lingkarannya menempel. Yang ini tidak dihitung.'] : fase === 'siap' ? [label, n > 1 ? `Siap-siap. ${n} kali.` : 'Siap-siap.'] : [label, G.touch ? 'Ketuk pas kedua lingkarannya menempel.' : 'Tekan Z pas kedua lingkarannya menempel.'];
+    const l = new Layer({
+      cls: 'ketuk', draw() {
+        const x = R(at[0] * 16 - W.cam.x), y = R(at[1] * 16 - W.cam.y), r = R(lerp(32, 8, Math.min(1, k / .8))), pas = Math.abs(k - .8) < .13 * w && fase !== 'siap', [s, q] = kata(), L = wrap(q, Math.min(VW - 30, 250)), pw = Math.max(tw_(s) + (fase === 'main' || fase === 'siap' ? 12 + n * 9 : 0), ...L.map(tw_)) + 18, ph = 17 + L.length * 11, py = VH - ph - 10;
+        if (pas && res < 0) { ring(x, y, 7, 'yl2'); ring(x, y, 6, 'yl2'); } ring(x, y, 9, 'ink'); ring(x, y, 8, pas ? 'gold' : 'wh'); if (res < 0) { const gl = fase === 'siap' && (G.t * 5 | 0) % 2; ring(x, y, r + 2, 'ink'); ring(x, y, r + 1, gl ? 'wh' : 'gold'); ring(x, y, r, 'gold'); } else text(res ? 'Pas!' : k < .8 ? 'Kecepatan' : 'Kelambatan', x, y - 26, res ? 'gold' : 'gy2', { al: 'c', ol: 1 });
+        if (fase === 'lihat') { const t = k >= .8; if (t && T < .16) ring(x, y + 21, 9, 'gold'); tombolKetuk(x, y + 15, t); } if (fase === 'coba' && res < 0 && k >= .72) { const t = (G.t * 4 | 0) % 2; tombolKetuk(x, y + 15, t); ring(x, y + 21, t ? 9 : 11, 'gold'); }
+        panel((VW - pw) / 2, py, pw, ph, { b: fase === 'coba' && k >= .72 ? 'gold' : 'wh' }); const xs = R((VW - pw) / 2) + 9; if (fase === 'main' || fase === 'siap') { text(s, xs, py + 5, 'yl2'); for (let j = 0; j < n; j++) dot(xs + pw - 22 - (n - 1 - j) * 9, py + 9, H[j] === 1 ? 'gn2' : H[j] === 0 ? 'rd1' : j === i && fase === 'main' ? 'gold' : 'gy0', 3); } else text(s, VW / 2, py + 5, 'yl2', { al: 'c' }); L.forEach((t, j) => text(t, VW / 2, py + 16 + j * 11, 'gy2', { al: 'c' }));
+      },
+      step(dt) {
+        if (fase === 'lihat') { if (k < .8) { k = Math.min(.8, k + dt / 1.9); if (k >= .8) { T = 0; AU.sfx('good'); cis(); } } else if ((T += dt) > .8) { k = 0; T = 0; if (++ulang >= 2) ke('coba'); } return; }
+        if (fase === 'coba') { if (res > 0) { if ((hold -= dt) < 0) { S.f.kt = 1; ke('siap'); } } else k = Math.min(.8, k + dt / 1.9); return; }
+        if (fase === 'siap') { if ((T += dt) > (ajar ? 1.3 : .9)) ke('main'); return; }
+        if (res >= 0) { if ((hold -= dt) < 0) { if (res || !need) i++; res = -1; k = 0; if (i >= n) { l.close(); done(hit); } } return; } k += dt / (ajar && i < 2 ? 1.45 : 1.1); if (k >= 1.02) { H[i] = res = 0; hold = .5; }
+      },
+      key(q) {
+        if (q !== 'ok') return; if (fase === 'lihat') { if (ulang > 0 || T > 0) ke('coba'); return; }
+        if (fase === 'coba') { if (res > 0) return; if (k >= .6) { res = 1; hold = .8; k = .8; AU.sfx('good'); cis(); } else if (k > .15) { dini = 1; k = 0; AU.sfx('no'); } return; }
+        if (fase === 'main' && res < 0 && k > .12) { H[i] = res = Math.abs(k - .8) < .13 * w ? 1 : 0; hold = .5; if (res) { hit++; AU.sfx('good'); cis(); } else AU.sfx('no'); }
+      }, tap() { l.key('ok'); return true; }
     });
   });
 }
@@ -67,7 +86,7 @@ async function nekPro() {
 const PROTALK = {
   async baung() {
     if (S.st === -11) {
-      await talk([['baung', 'Nah, ini dia! Bapakmu kirim surat.', 's'], ['damar', 'Mana, Mang?', 's'], ['baung', 'Di kantong. Tapi tangan Mang lagi sibuk menguras perahu. Kalau berhenti, tenggelam.', 's'], ['baung', 'Bantuin dulu, biar cepat.']]); const n = await ketuk(4, 'Kuras air di perahu', [41.2, 14.2], 'splash');
+      await talk([['baung', 'Nah, ini dia! Bapakmu kirim surat.', 's'], ['damar', 'Mana, Mang?', 's'], ['baung', 'Di kantong. Tapi tangan Mang lagi sibuk menguras perahu. Kalau berhenti, tenggelam.', 's'], ['baung', 'Bantuin dulu, biar cepat. Nih, gayungnya.'], ['baung', 'Airnya goyang terus, jadi ciduknya jangan asal. Tunggu pas dia ngumpul di tengah.'], ['baung', 'Lihat Mang dulu, ya. Habis itu gantian.', 's']]); const n = await ketuk(4, 'Kuras air di perahu', [41.2, 14.2], 'splash');
       await talk([['baung', n > 2 ? 'Wah, cekatan! Mirip bapakmu.' : 'Lumayan. Separuh airnya masuk lagi, tapi lumayan.', 's'], ['baung', 'Tiga puluh tahun perahu ini bocor. Belum pernah tenggelam.', 's'], ['damar', 'Kenapa nggak beli yang baru, Mang?'], ['baung', 'Ini perahu pertama yang Mang bikin sendiri. Bocornya juga bikinan sendiri.', 's'], ['baung', 'Nih, suratnya.']]); await give('surat'); await bacaSurat();
       await talk([['damar', 'Besok malam... Bapak pulang besok malam!', 's'], ['baung', 'Sudah berapa lama? Dua tahun?'], ['damar', 'Dua tahun. Tahun lalu airnya dangkal, Bapak nggak bisa masuk.'], ['baung', 'Mang ingat. Perahunya kandas di muara, terus putar balik. Padahal lampu Layo sudah kelihatan.', 'x'], ['baung', 'Perahu Mang kecil, lewat genangan juga jadi. Punya bapakmu besar. Harus air dalam.'], ['baung', 'Tapi lihat tuh, tiang rumah sampai tinggal separuh. Tahun ini aman!', 's'], ['damar', 'Aku kasih tahu Nek dulu, Mang!', 's']]); return adv(-10);
     }
@@ -130,7 +149,7 @@ async function purun(id) {
   if (n === 1) return talk([['seroja', 'Potongnya di atas ruas. Biar tumbuh lagi.'], ['damar', 'Kalau salah potong?'], ['seroja', 'Purunnya mati. Terus aku marah.', 's']]);
   if (n === 2) return talk([['damar', 'Lelang itu sebenarnya buat apa, sih?'], ['seroja', 'Biar nggak rebutan. Yang menang boleh cari ikan setahun. Uangnya buat benerin titian.'], ['seroja', 'Yang menang selalu Mang Baung, patungan. Terus ikannya dibagi ke semua orang juga.', 's'], ['damar', 'Jadi buat apa dilelang?'], ['seroja', '...Ya biar seru.', 's']]);
   await talk([['seroja', 'Satu ikat lagi, habis itu kita pu...'], ['seroja', 'Damar! Di kakimu! Ada yang gerak!', 'x']]);
-  await battle(['betok'], { solo: 1, tut: 1, music: 'battle', intro: () => talk([['seroja', 'Pukul pakai galahmu! Pilih Attack, terus ketuk pas lingkarannya bertemu.', 'x', { top: 1 }], ['seroja', 'Kalau dia yang menyerang, ketuk juga. Biar sakitnya kurang.', 'n', { top: 1 }]]) }); P.inv = 2;
+  await battle(['betok'], { solo: 1, tut: 1, music: 'battle', intro: () => talk([['seroja', 'Pukul pakai galahmu! Pilih Attack. Lingkarannya sama kayak waktu kamu bantu Mang Baung.', 'x', { top: 1 }], ['seroja', 'Kalau dia yang menyerang, lingkarannya biru. Pas-kan juga, biar sakitnya kurang.', 'n', { top: 1 }]]) }); P.inv = 2;
   await talk([['damar', 'Itu tadi... ikan?', 'x'], ['seroja', 'Betok. Ikan yang bisa jalan di darat, dan pendendam.', 's'], ['seroja', 'Sini, tanganmu lecet. Minum kuah dulu.']]); healAll(); AU.sfx('heal'); await wait(400); await talk([['seroja', 'Loh, dia bawa teman! Kali ini aku ikut!', 'x']]);
   await battle(['lintah', 'betok'], { tut: 2, music: 'battle', intro: () => talk([['seroja', 'Sekarang coba Skill. Lintah takut api, jadi pakai Ember Pole.', 'n', { top: 1 }], ['seroja', 'Kalau kena kelemahannya terus, dia Break dan diam satu giliran.', 'n', { top: 1 }]]) }); healAll();
   await orangPutih();
