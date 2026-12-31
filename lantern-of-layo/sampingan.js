@@ -9,7 +9,7 @@ const SIDE2 = [
   { id: 'perahu', n: 'Lunas kayu ulin', d: 'Cari sebatang ulin yang hanyut di Rawa Lebak, di pulau sebelah timur sungai.', p: () => (S.o.ulin ? 1 : 0) + '/1' },
   { id: 'salai', n: 'Hidung Bik Nona', d: 'Cari 3 ikat kayu rambai di Hutan Talang untuk asapnya.', p: () => cnt('ky1', 'ky2', 'ky3') + '/3' },
   { id: 'obat', n: 'Tiga daun', d: 'Jeringau di Layo Hilir saat surut, sambiloto di Hutan Talang, teratai di pulau timur Muara.', p: () => cnt('ob1', 'ob2', 'ob3') + '/3' },
-  { id: 'tikus', n: 'Perang tikus', d: 'Usir tikus dari 3 liang di sekitar Layo Darat.', p: () => cnt('ti1', 'ti2', 'ti3') + '/3' },
+  { id: 'tikus', n: 'Perang tikus', get d() { return S.f.kga ? 'Dorong karung sampai menutup 3 lubang di dalam lumbung, lalu lapor ke Wak Timah.' : 'Usir tikus dari 3 liang di sekitar Layo Darat.'; }, p: () => S.f.kga ? S.f.kgt ? 'Lapor' : 'Lumbung' : cnt('ti1', 'ti2', 'ti3') + '/3' },
   { id: 'padi', n: 'Tanam pas surut', d: 'Tanam bibit di 3 petak sawah Layo Darat. Cuma bisa saat airnya surut.', p: () => cnt('pd1', 'pd2', 'pd3') + '/3' },
   { id: 'palu', n: 'Palu yang dibuang', d: 'Palu Juru Lelang hanyut ke Layo Hilir. Kelihatannya cuma saat airnya surut.', p: () => (S.o.pal ? 1 : 0) + '/1' },
   { id: 'buru', n: 'Papan buruan', d: 'Kepiting Raja di Muara, Celeng Tua di Hutan Talang, Labi Buta di Layo Lama.', p: () => cnt('br1', 'br2', 'br3') + '/3' },
@@ -52,12 +52,14 @@ async function itamObat() {
 // ---- Wak Timah: perang tikus ----
 async function timahTikus() {
   if (!S.q.tikus) { await talk([['timah', 'Selisih empat kaleng minggu ini. Bukan orang. Orang tidak makan karungnya.'], ['timah', 'Liangnya ada tiga, di sekitar sini. Usir mereka. Kucatat sebagai kerja bakti.']]); return mulai('tikus'); }
+  if (!S.f.kgt) { S.f.kga = 1; await talk([['timah', 'Yang di luar beres. Sekarang yang di dalam.'], ['timah', 'Lantai lumbungku dilubangi tiga. Tutup pakai karung. Didorong, jangan diangkat. Karungnya sudah tua, kayak aku.', 's']]); save(); return; }
   await talk([['timah', 'Sudah? Semua?'], ['damar', 'Sudah, Wak. Di liang terakhir berasnya disusun rapi. Per kaleng.'], ['timah', '...Mereka mencatat juga?', 'x'], [null, 'Wak Timah diam sebentar. Lalu dia menulis sesuatu di bukunya.'], ['timah', 'Sisakan satu kaleng untuk mereka. Yang rajin harus dihargai.', 's'], ['timah', 'Dan ini kunci cadangan. Baru tiga orang yang pernah kupercaya.']]); await beres('tikus', [['kuncil', 1], ['besi', 2], ['serat', 2]]);
 }
 async function liang(id) { if (S.q.tikus !== 1 || S.o[id]) return tell(S.o[id] ? 'Liangnya sepi. Ada sebutir beras di depannya, seperti salam perpisahan.' : 'Liang tikus. Dari dalam terdengar bunyi mengunyah.'); const n = cnt('ti1', 'ti2', 'ti3'); AU.sfx('alert'); if (await battle(n < 2 ? ['tikus', 'tikus'] : ['tikus', 'tikus', 'tikus'], { skala: 1, bg: 'darat' }) !== 'win') { if (alive(B.heroes).length) return; return wakeUp(); } S.o[id] = 1; toast(`Liang tikus ${n + 1}/3`, 'beras', 2); if (n === 2) await tell('Di dalamnya ada tumpukan beras, disusun rapi per kaleng.'); save(); }
 // ---- Mang Rusli: satu-satunya yang senang airnya turun ----
 async function rusliPadi() {
   if (!S.q.padi) { await talk([['rusli', 'Mar. Jangan bilang siapa-siapa, ya.'], ['rusli', 'Aku... senang airnya turun.', 'x'], ['damar', 'Senang?', 'x'], ['rusli', 'Padi lebak ditanamnya memang pas air turun. Tiap tahun kutunggu.'], ['rusli', 'Tapi tahun ini semua orang sedih. Jadi aku senangnya diam-diam.'], ['rusli', 'Bantu tanam tiga petak, ya? Sebelum ada yang marah.']]); await beri('benih'); return mulai('padi'); }
+  await talk([['rusli', 'Sudah berdiri semua! Tinggal airnya, Mar. Dikit saja, dari sumur, lewat bambu.', 's'], ['rusli', 'Tapi kemarin kerbau Ujang lewat. Bambunya sekarang menghadap ke mana-mana.']]); await pancuran(); await talk([['rusli', 'Nah, sampai semua! Dengar bunyinya?', 's']]);
   S.bag.benih = 0; const e = act('ibu', 24, 20, 'd'); await walkTo(e, 22.8, 24.4, 70); e.dir = 'l'; await talk([['ibu', 'Rusli! Orang lain kehausan, kamu malah menanam?', 'x'], [null, 'Mang Rusli mengecilkan badannya di balik caping.']]); const c = await pilih('Bu Rukiah marah', ['Kalau nggak ditanam sekarang, kapan makannya?', '(Biarkan Mang Rusli menjawab sendiri)']); S.f.rs = c + 1;
   await talk(c ? [['rusli', 'Aku... nanamnya buat semua orang, Kak.'], [null, 'Suaranya kecil sekali. Tapi Bu Rukiah mendengarnya.'], ['ibu', '...Besok kubantu menyiangi.']] : [['ibu', '...Betul juga.'], ['ibu', 'Ya sudah. Besok kubantu menyiangi.', 's']]); walkTo(e, 24, 18, 60).then(() => off(e));
   await talk([['rusli', 'Kemarau itu nggak jahat, Mar. Cuma nggak pernah ada yang bilang terima kasih ke dia.'], ['rusli', 'Kalau ketemu orangnya, bilang ya. Dari aku.', 's']]); await beres('padi', [['bulir', 1], ['coin', 70]]);
@@ -87,7 +89,7 @@ HK.push(...[['sk1', 'layo', 'karim'], ['sk2', 'layo', 'wak'], ['sk3', 'layo', 'a
 siapQ('hilir', 'dolah', 'perahu', () => S.st > 4 && S.f.boat, () => S.o.ulin, dolahPerahu);
 siapQ('hilir', 'nona', 'salai', () => S.st > 4.2, () => cnt('ky1', 'ky2', 'ky3') === 3, nonaSalai);
 siapQ('hilir', 'itam', 'obat', () => S.st >= 5, () => cnt('ob1', 'ob2', 'ob3') === 3, itamObat);
-siapQ('darat', 'timah', 'tikus', () => S.st > 4, () => cnt('ti1', 'ti2', 'ti3') === 3, timahTikus);
+siapQ('darat', 'timah', 'tikus', () => S.st > 4, () => cnt('ti1', 'ti2', 'ti3') === 3 && (!S.f.kga || S.f.kgt), timahTikus);
 siapQ('darat', 'rusli', 'padi', () => S.st >= 5, () => cnt('pd1', 'pd2', 'pd3') === 3, rusliPadi);
 siapQ('layo', 'bapak', 'palu', () => S.st > 4.3, () => S.o.pal, juruPalu);
 siapQ('hilir', 'papan', 'buru', () => S.st >= 5, () => cnt('br1', 'br2', 'br3') === 3, papanBuru);

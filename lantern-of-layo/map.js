@@ -34,7 +34,7 @@ function mapCols(id, se) {
 }
 function mapPic(id, seen, se) { const [w, h] = mapWH(id), a = mapCols(id, se), c = mk(w, h), q = c.getContext('2d'); for (let i = 0; i < w * h; i++) if (seen[i]) { q.fillStyle = PAL[se][a[i]] || a[i]; q.fillRect(i % w, i / w | 0, 1, 1); } return c; }
 // ruangan dalam: ditandai di pintunya
-const LUARNYA = { home: ['layo', 34.5, 12.6], snail: ['layo', 22.6, 13], aula: ['gudang', 14, 3], kelas: ['darat', 35, 9.6], lumbungd: ['darat', 10, 8.8], obat: ['hilir', 10.6, 25.8] };
+const LUARNYA = { home: ['layo', 34.5, 12.6], snail: ['layo', 22.6, 13], aula: ['gudang', 14, 3], kelas: ['darat', 35, 9.6], lumbungd: ['darat', 10, 8.8], obat: ['hilir', 10.6, 25.8], sdalam: ['layo', 22.6, 13], rbaung: ['layo', 4.6, 27.2], rrukiah: ['layo', 16.6, 26.2], rayu: ['layo', 37, 24.2], rjuru: ['layo', 15.4, 9], dlanggar: ['layo', 5.6, 12], rrusli: ['darat', 28.8, 15.2] };
 const dot = (x, y, c, s = 3) => { x = R(x); y = R(y); const h = s >> 1; box(x - h - 1, y - h, s + 2, s, 'ink'); box(x - h, y - h - 1, s, s + 2, 'ink'); box(x - h, y - h, s, s, c); };
 const gem = (x, y) => { x = R(x); y = R(y); for (let j = -4; j <= 4; j++) { const w = 4 - Math.abs(j); box(x - w, y + j, w * 2 + 1, 1, 'ink'); } for (let j = -3; j <= 3; j++) { const w = 3 - Math.abs(j); box(x - w, y + j, w * 2 + 1, 1, (G.t * 3 | 0) % 3 ? 'gold' : 'wh'); } };
 // ---- mini map ----
