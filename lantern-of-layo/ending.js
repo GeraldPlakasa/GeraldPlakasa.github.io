@@ -93,14 +93,17 @@ function epilog(k) {
 }
 // ---- latar ending: tempat aslinya di dunia, bukan gambar lepas ----
 let LT = ''; const GB = () => wide() ? .67 : .56, TY = () => VH * (wide() ? .835 : .75); // tinggi gambar dan letak teks
-function latar(key, o) {
+// di layar tegak gambarnya memakai skala dunia (lebih dekat). Di layar mendatar gambarnya pendek, jadi tetap skala menu supaya penjaga yang besar tidak terpotong
+function latar(key, o) { if (LT !== key) masukLatar(key, o); pakai(wide() ? SC : SW, () => gambarLatar(o)); }
+function masukLatar(key, o) {
+  const se = o.dry ? 1 : 0;
+  LT = key; const mu = AU.music, am = AU.amb; AU.music = AU.amb = () => {}; S.sea = se; enter(o.m); AU.music = mu; AU.amb = am;
+  W.ents = []; W.birds = o.m === 'layo' && !o.nt ? W.birds : []; W.hideP = 1; W.lbl = 0; W.lit = o.lit ?? 99; P.x = o.x * 16; P.y = o.y * 16; for (const q of o.L || []) act(...q);
+}
+function gambarLatar(o) {
   const h = R(VH * GB()), se = o.dry ? 1 : 0;
-  if (LT !== key) {
-    LT = key; const mu = AU.music, am = AU.amb; AU.music = AU.amb = () => {}; S.sea = se; enter(o.m); AU.music = mu; AU.amb = am;
-    W.ents = []; W.birds = o.m === 'layo' && !o.nt ? W.birds : []; W.hideP = 1; W.lbl = 0; W.lit = o.lit ?? 99; P.x = o.x * 16; P.y = o.y * 16; for (const q of o.L || []) act(...q);
-  }
   SEA = se; const c = W.cam, k = [c.x, c.y], m = W.m; c.x = m.w <= VW ? (m.w - VW) / 2 : clamp(o.x * 16 - VW / 2, 0, m.w - VW); c.y = m.h <= h ? (m.h - h) / 2 : clamp(o.y * 16 - h * .58, 0, m.h - h);
-  if (o.nt) { const n = S.f.nyala; S.f.nyala = 1; W.nt = 1; drawMap(se); const C_ = [...(o.lit === 0 ? [] : W.lamps.map(q => [q.x, q.y - 10, 30])), ...(o.lt || [])].map(([x, y, r]) => [x - c.x, y - c.y, r]).filter(([x, y, r]) => x > -r && y > -r && x < VW + r && y < h + r); if (C_.length) { ctx.save(); circlesClip(C_); LIT = true; drawMap(se); LIT = false; ctx.restore(); } S.f.nyala = n; } else { W.nt = 0; drawMap(se); } W.nt = undefined;
+  if (o.nt) { const n = S.f.nyala; S.f.nyala = 1; W.nt = 1; drawMap(se); terang([...(o.lit === 0 ? [] : W.lamps.map((q, i) => [q.x, q.y - 6, 38, i])), ...(o.lt || [])].map(([x, y, r, s]) => [x - c.x, y - c.y, r, s]), 1, () => drawMap(se)); S.f.nyala = n; } else { W.nt = 0; drawMap(se); } W.nt = undefined;
   if (o.pd) { ctx.save(); circleClip(R(o.pd[0] * 16 - c.x), R(o.pd[1] * 16 - c.y), o.pd[2]); drawMap(1); ctx.restore(); }
   c.x = k[0]; c.y = k[1]; if (o.f) o.f(R(VW / 2), h); box(0, h, VW, VH - h, 'ink'); mat(0, h, VW);
 }

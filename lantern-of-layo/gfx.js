@@ -1,29 +1,44 @@
 // Satu piksel gambar = SC x SC piksel layar (bilangan bulat). Menu dan teks selalu di grid itu.
 // Dunia boleh bergeser per piksel LAYAR (SUB = true) supaya kamera dan tokoh tidak bergetar.
 'use strict';
-const cv = document.getElementById('cv'), ctx = cv.getContext('2d', { alpha: false });
+const cv = document.getElementById('cv'); let ctx = cv.getContext('2d', { alpha: false });
 let VW = 320, VH = 180, SC = 4, DPR = 1, SEA = 0; // SEA: 0 hujan, 1 kemarau
+let SW = 4, SB = 4; // skala dunia dan skala laga. Di ponsel lebih besar dari skala menu, supaya tokohnya tidak kejauhan
+const LEBAR = s => [Math.ceil(cv.width / s), Math.ceil(cv.height / s)];
+// menggambar dengan skala lain: VW, VH, SC sementara mengikuti skala itu
+function pakai(s, f) { const a = [VW, VH, SC]; [VW, VH] = LEBAR(s); SC = s; ctx.setTransform(s, 0, 0, s, 0, 0); try { return f(); } finally { [VW, VH, SC] = a; ctx.setTransform(SC, 0, 0, SC, 0, 0); } }
+const zw = () => LEBAR(SW)[0], zh = () => LEBAR(SW)[1];
 const IMG = {}, G = { mode: 'boot', t: 0, speed: 1, parts: [], tw: [], shake: 0, sx: 0, sy: 0, flash: 0, flashC: 'wh', touch: false };
 let S = null;
 const rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a), ri = n => Math.floor(Math.random() * n), pick = a => a[ri(a.length)];
 let SUB = false; const Q = v => SUB ? Math.round(v * SC) / SC : Math.round(v), snap = v => Math.round(v * SC) / SC;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t, R = Math.round;
 const ease = { lin: t => t, out: t => 1 - (1 - t) ** 3, in: t => t * t * t, io: t => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2 };
+const ponsel = () => Math.min(innerWidth, innerHeight) < 540 && matchMedia('(pointer:coarse)').matches;
+function aturSkala() { // jarak kamera: -1 jauh, 0 pas, 1 dekat (Opsi)
+  const o = S?.opt?.zoom ?? 0, sisi = Math.min(cv.width, cv.height), hp = ponsel(); let d = hp ? Math.max(SC, R(sisi / 150)) : SC; d = Math.max(2, d + (o > 0 ? 1 : o < 0 ? hp ? -2 : -1 : 0));
+  // ruangan kecil dibesarkan sampai mengisi layar, tapi tidak pernah lebih kecil dari jarak biasa
+  const m = W_IN(); if (m) { const s = Math.floor(Math.min(cv.width / (m.w + 6), cv.height / (m.h + 40))); d = clamp(s, d, d + 2); }
+  SW = d; SB = hp && cv.height > cv.width ? Math.max(SC, Math.floor(sisi / 160)) : SC;
+}
+const W_IN = () => typeof W !== 'undefined' && W.m && !W.m.out && W.id !== 'gudang' && W.id !== 'akar' ? W.m : null;
 function resize() {
-  DPR = window.devicePixelRatio || 1; const w = Math.max(1, innerWidth * DPR), h = Math.max(1, innerHeight * DPR), l = w > h;
+  DPR = window.devicePixelRatio || 1; const vv = window.visualViewport, iw = vv && Math.abs(vv.scale - 1) < .01 ? Math.min(innerWidth, vv.width) : innerWidth, ih = vv && Math.abs(vv.scale - 1) < .01 ? Math.min(innerHeight, vv.height) : innerHeight, w = Math.max(1, iw * DPR), h = Math.max(1, ih * DPR), l = w > h;
   SC = Math.max(1, Math.floor(Math.min(w / (l ? 300 : 178), h / (l ? 176 : 300)))); VW = Math.ceil(w / SC); VH = Math.ceil(h / SC);
-  cv.width = VW * SC; cv.height = VH * SC; cv.style.width = VW * SC / DPR + 'px'; cv.style.height = VH * SC / DPR + 'px'; ctx.setTransform(SC, 0, 0, SC, 0, 0); ctx.imageSmoothingEnabled = false;
+  cv.width = VW * SC; cv.height = VH * SC; cv.style.width = VW * SC / DPR + 'px'; cv.style.height = VH * SC / DPR + 'px'; ctx.setTransform(SC, 0, 0, SC, 0, 0); ctx.imageSmoothingEnabled = false; aturSkala(); LAPIS.length = 0;
 }
 const wide = () => VW > VH * 1.1;
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const loadImg = (k, src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => { IMG[k] = i; ok(); }; i.onerror = () => no(Error('Could not load ' + src)); i.src = src; });
-let NT = 0; // palet dunia: 0 biasa, 1 gelap (malam, gua), 2 kabut. Menu selalu palet biasa
-const PSUF = [null, ['n', 'nd'], ['k', 'kd']];
-const im = (k, se = SEA) => (NT && IMG[k + '_' + PSUF[NT][se]]) || IMG[k + '_' + 'rd'[se]];
-const C = (n, se = SEA) => PAL[NT ? NT * 2 + se : se][n] || n;
+// palet dunia: 0 biasa, 1 gelap (malam, gua), 2 kabut, 3 dan 4 kena lampu (tengah, terang), 5 kabut yang mulai tersibak. Menu selalu palet biasa
+let NT = 0; const PSUF = [null, ['n', 'nd'], ['k', 'kd'], ['nm', 'ndm'], ['nl', 'ndl'], ['km', 'kdm']], PNO = [[0, 1], [2, 3], [4, 5], [6, 8], [7, 9], [10, 11]];
+const im = (k, se = SEA) => (NT && IMG[k + '_' + PSUF[NT][se]]) || (NT === 3 || NT === 5 ? IMG[k + '_' + PSUF[NT === 3 ? 1 : 2][se]] : null) || IMG[k + '_' + 'rd'[se]];
+const C = (n, se = SEA) => PAL[PNO[NT][se]][n] || n;
+const lembar = (f, se) => f[6] ? IMG['laga_' + 'rd'[se]] : im('atlas', se);
+const raw = (n, x, y) => { const f = SPR[n]; ctx.drawImage(lembar(f, SEA), f[0], f[1], f[2], f[3], x - f[4], y - f[5], f[2], f[3]); }; // titik nol gambar di (x, y), untuk potret
 const box = (x, y, w, h, c) => { ctx.fillStyle = C(c); ctx.fillRect(Q(x), Q(y), R(w), R(h)); };
 function spr(n, x, y, o = {}) {
-  const f = SPR[n]; if (!f) return; x = Q(x); y = Q(y); const c = o.c || ctx, se = o.se ?? SEA, src = o.tint ? tinted(n, o.tint, se) : im('atlas', se), sx = o.tint ? 0 : f[0], sy = o.tint ? 0 : f[1];
+  const f = SPR[n]; if (!f) return; x = Q(x); y = Q(y); const c = o.c || ctx, se = o.se ?? SEA, src = o.tint ? tinted(n, o.tint, se) : o.teduh ? diteduhkan(n, se) : lembar(f, se), sx = o.tint || o.teduh ? 0 : f[0], sy = o.tint || o.teduh ? 0 : f[1];
   let h = f[3]; if (o.cut) h = Math.max(1, h - o.cut);
   if (o.a !== undefined) c.globalAlpha = o.a;
   if (o.flip) { c.save(); c.translate(x, 0); c.scale(-1, 1); c.drawImage(src, sx, sy, f[2], h, -f[4], y - f[5], f[2], h); c.restore(); }
@@ -32,7 +47,9 @@ function spr(n, x, y, o = {}) {
   if (o.a !== undefined) c.globalAlpha = 1;
 }
 const TINT = new Map();
-function tinted(n, col, se) { const k = n + col + se + NT; let w = TINT.get(k); if (w) return w; const f = SPR[n]; w = mk(f[2], f[3]); const c = w.getContext('2d'); c.drawImage(im('atlas', se), f[0], f[1], f[2], f[3], 0, 0, f[2], f[3]); c.globalCompositeOperation = 'source-in'; c.fillStyle = C(col); c.fillRect(0, 0, f[2], f[3]); if (TINT.size > 90) TINT.clear(); TINT.set(k, w); return w; }
+function tinted(n, col, se) { const k = n + col + se + NT; let w = TINT.get(k); if (w) return w; const f = SPR[n]; w = mk(f[2], f[3]); const c = w.getContext('2d'); c.drawImage(lembar(f, se), f[0], f[1], f[2], f[3], 0, 0, f[2], f[3]); c.globalCompositeOperation = 'source-in'; c.fillStyle = C(col); c.fillRect(0, 0, f[2], f[3]); if (TINT.size > 90) TINT.clear(); TINT.set(k, w); return w; }
+// tokoh yang berdiri di dalam bayangan ikut lebih gelap
+const TEDUH = new Map(); function diteduhkan(n, se) { const k = n + se + NT; let w = TEDUH.get(k); if (w) return w; const f = SPR[n]; w = mk(f[2], f[3]); const c = w.getContext('2d'); c.drawImage(lembar(f, se), f[0], f[1], f[2], f[3], 0, 0, f[2], f[3]); c.globalCompositeOperation = 'multiply'; c.globalAlpha = .62; c.fillStyle = BAYANG[se]; c.fillRect(0, 0, f[2], f[3]); c.globalAlpha = 1; c.globalCompositeOperation = 'destination-in'; c.drawImage(lembar(f, se), f[0], f[1], f[2], f[3], 0, 0, f[2], f[3]); if (TEDUH.size > 160) TEDUH.clear(); TEDUH.set(k, w); return w; }
 const icon = (n, x, y, o) => { const f = SPR['i_' + n]; if (f) spr('i_' + n, x + f[4], y + f[5], o); }; // pojok kiri atas
 // ---- huruf ----
 const FC = {}; function fontCol(c) { c = C(c); if (FC[c]) return FC[c]; const i = IMG.font, w = mk(i.width, i.height), q = w.getContext('2d'); q.drawImage(i, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = c; q.fillRect(0, 0, i.width, i.height); return FC[c] = w; }
@@ -72,3 +89,20 @@ function circleClip(cx, cy, r) { ctx.beginPath(); cx = R(cx); cy = R(cy); const 
 // gabungan beberapa lingkaran sekaligus (kolam cahaya lampu)
 function circlesClip(L) { ctx.beginPath(); for (let [cx, cy, r] of L) { cx = R(cx); cy = R(cy); for (let y = cy - r; y < cy + r; y += 2) { const d = y - cy, w = Math.sqrt(Math.max(0, r * r - d * d)) | 0; if (w) ctx.rect(cx - w, y, w * 2, 2); } } ctx.clip(); }
 function ring(cx, cy, r, c) { ctx.fillStyle = C(c); const n = Math.max(12, R(r * 6.3)); let px = 1e9, py = 1e9; for (let i = 0; i < n; i++) { const a = i / n * 6.2832, x = R(cx + Math.cos(a) * r), y = R(cy + Math.sin(a) * r); if (x !== px || y !== py) ctx.fillRect(x, y, 1, 1); px = x; py = y; } }
+
+// ---- cahaya dan bayangan ----
+// Bayangan = warna tanah dikali BAYANG (sama dengan art/pix.py), jadi motif tanahnya tetap kelihatan. Cahaya = beberapa anak tangga dengan tepi bertitik 4x4, bukan gradasi halus.
+const BAYANG = ['#b3c4eb', '#a899cc'], BY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16), CK = new Map();
+const cak = (k, w, h, f) => { let c = CK.get(k); if (!c) { c = mk(w, h); f(c.getContext('2d')); if (CK.size > 400) CK.clear(); CK.set(k, c); } return c; };
+// cakram bertitik: penuh sampai r0, lalu titik-titiknya menipis sampai r1. pipih = sudut pandang dari atas
+const cakram = (r0, r1, c, pipih = .8) => cak(`c${r0},${r1},${c},${pipih}`, r1 * 2 + 2, Math.ceil(r1 * pipih) * 2 + 2, q => { q.fillStyle = c; const h = Math.ceil(r1 * pipih); for (let y = -h; y <= h; y++) for (let x = -r1; x <= r1; x++) { const d = Math.hypot(x, y / pipih), k = d <= r0 ? 1 : (r1 - d) / (r1 - r0); if (k > BY[((y + 400) & 3) * 4 + ((x + 400) & 3)]) q.fillRect(x + r1, y + h, 1, 1); } });
+const tempelT = (c, x, y) => ctx.drawImage(c, Q(x) - (c.width >> 1), Q(y) - (c.height >> 1));
+const padu = (op, f) => { ctx.globalCompositeOperation = op; f(); ctx.globalCompositeOperation = 'source-over'; };
+// bayangan tokoh: siluet direbahkan ke arah (ax, ay). lebar per tinggi: kaki, badan, kepala
+const LBR = h => h < 2 ? 5 : h < 9 ? 4 : h < 11 ? 5 : h < 19 ? 6 : h < 21 ? 4 : 0;
+function siluet(dir, pj, se, bs = 1) { // dir 0..15, pj panjang per 10
+  const n = Math.ceil(24 * bs), w = n * 2 + 14; return cak(`s${dir},${pj},${se},${bs}`, w, w, q => { q.fillStyle = BAYANG[se]; const a = dir / 16 * 6.2832, ux = Math.cos(a) * pj / 10, uy = Math.sin(a) * pj / 10 * .62, o = w >> 1, px = -Math.sin(a), py = Math.cos(a) * .55, isi = new Set(); for (let h = 0; h < 21 * bs; h += .5) { const l = LBR(h / bs) * bs; for (let i = -l; i <= l; i += .5) isi.add(R(o + ux * h + px * i) + ',' + R(o + uy * h + py * i)); } for (const s of isi) { const [x, y] = s.split(','); q.fillRect(+x, +y, 1, 1); } });
+}
+// lapisan luar layar untuk bagian yang kena lampu
+const LAPIS = []; const lapis = (i, w, h) => { let c = LAPIS[i]; if (!c || c.width < w || c.height < h) c = LAPIS[i] = mk(Math.max(w, c ? c.width : 0), Math.max(h, c ? c.height : 0)); return c; };
+const kisi = s => Math.min(s, G.hemat ? 2 : Math.max(2, Math.ceil(s / 2)));

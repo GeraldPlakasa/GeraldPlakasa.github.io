@@ -134,10 +134,10 @@ const EN = {
   tomantua: { n: 'Toman Tua', boss: 1, hab: 'wet', hp: 750, atk: 37, mag: 17, def: 10, spd: 12, xp: 130, g: 100, sh: 4, wk: ['mud', 'wind'], ai: [[3, 'hit'], [3, 'gulp'], [1, 'tail']] },
   jurukur: { n: 'Juru Ukur', boss: 1, hab: 'dry', hp: 4200, atk: 82, mag: 78, def: 15, spd: 13, xp: 210, g: 240, sh: 4, wk: ['fire', 'hit'], ai: [[3, 'hit'], [2, 'stamp'], [2, 'audit'], [1, 'shell']] },
   antubanyu: { n: 'Antu Banyu', boss: 1, hab: 'wet', hp: 1110, atk: 42, mag: 44, def: 9, spd: 11, xp: 130, g: 180, sh: 5, wk: ['fire', 'wind'], rs: ['water'], ai: [[3, 'pull'], [2, 'wail'], [2, 'tideC']] },
-  belang: { n: 'Kakek', boss: 1, hab: 'dry', hp: 4750, atk: 79, mag: 68, def: 16, spd: 15, xp: 300, g: 360, sh: 5, wk: ['water', 'mud'], ai: [[4, 'claw'], [2, 'moonroar'], [2, 'crouchC']] },
+  belang: { n: 'Kakek', boss: 1, hab: 'dry', hp: 4300, atk: 79, mag: 68, def: 16, spd: 15, xp: 300, g: 360, sh: 5, wk: ['water', 'mud'], ai: [[4, 'claw'], [2, 'moonroar'], [2, 'crouchC']] },
   putih: { n: 'Nyai Putih', boss: 1, hab: 'wet', hp: 7500, atk: 91, mag: 74, def: 24, spd: 11, xp: 560, g: 640, sh: 6, wk: ['wind', 'fire'], rs: ['water'], ai: [[3, 'jaws'], [2, 'tail'], [2, 'sinkC'], [1, 'bask']] },
   tuan: { n: 'Tuan Kemarau', boss: 1, hab: 'dry', hp: 7950, atk: 103, mag: 109, def: 24, spd: 16, xp: 0, g: 0, sh: 5, wk: ['hit', 'water'], ai: [[3, 'para'], [3, 'bid'], [2, 'shade']] },
-  kemarau: { n: 'Sang Kemarau', boss: 1, hab: 'dry', hp: 10800, atk: 102, mag: 98, def: 27, spd: 13, xp: 900, g: 0, sh: 7, wk: ['water', 'mud'], rs: ['fire'], ai: [[3, 'crush'], [3, 'glare'], [2, 'hundredC']] },
+  kemarau: { n: 'Sang Kemarau', boss: 1, hab: 'dry', hp: 9600, atk: 102, mag: 98, def: 27, spd: 13, xp: 900, g: 0, sh: 7, wk: ['water', 'mud'], rs: ['fire'], ai: [[3, 'crush'], [3, 'glare'], [2, 'hundredC']] },
 };
 const SUSUL = [.22, .13, .07]; // kenaikan HP, ATK/MAG, DEF boss buruan per level di atas saran
 const STN = { poison: 'Poison', burn: 'Burn', slow: 'Slow', weak: 'Weak', atkUp: 'ATK Up', defUp: 'DEF Up', taunt: 'Big Belly' }, GOOD = new Set(['atkUp', 'defUp', 'taunt']);
