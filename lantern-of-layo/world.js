@@ -13,7 +13,7 @@ function enter(id) {
   W.ents = []; for (const e of d.npcs || []) W.ents.push({ ...e, kind: 'npc', x: e.x * 16, y: e.y * 16, hx: e.x * 16, hy: e.y * 16, dir: e.dir || 'd', walk: 0, tm: rnd(3) });
   for (const [i, x, y, it, n] of d.baskets || []) W.ents.push({ kind: 'basket', id: i, x: x * 16, y: y * 16, it, n: n || 1 });
   for (const f of d.foes || []) W.ents.push({ kind: 'foe', ...f, x: f.x * 16, y: f.y * 16, hx: f.x * 16, hy: f.y * 16, tm: rnd(2), dx: 0, dy: 0 });
-  W.rum = rumput(id); aturSkala(); W.jl = null; W.tuntun = 5; seenLoad(id); W.birds = []; if (m.out && id !== 'talang') for (let i = 0; i < 7; i++) W.birds.push({ x: rnd(m.w), y: rnd(m.h * .3, m.h), fly: 0, vx: 0, vy: 0 }); G.parts.length = 0; W.lbl = 2.6; AU.music(d.music); AU.amb(m.out ? 'out' : null);
+  W.rum = rumput(id); aturSkala();  W.tuntun = 5; seenLoad(id); W.birds = []; if (m.out && id !== 'talang') for (let i = 0; i < 7; i++) W.birds.push({ x: rnd(m.w), y: rnd(m.h * .3, m.h), fly: 0, vx: 0, vy: 0 }); G.parts.length = 0; W.lbl = 2.6; AU.music(d.music); AU.amb(m.out ? 'out' : null);
 }
 const code = (x, y) => { const m = W.m, X = x >> 3, Y = y >> 3, cw = m.w / 8; return X < 0 || Y < 0 || X >= cw || Y >= m.h / 8 ? 1 : m.g[Y * cw + X]; };
 const okCode = (c, boat = S.f.boat) => c === 0 ? true : c === 1 ? false : c === 2 ? SEA === 1 || boat : c === 3 ? SEA === 0 && boat : c === 4 ? SEA === 1 : c === 5 ? SEA === 0 && boat : c === 6 ? SEA === 1 : SEA === 0;
@@ -43,7 +43,7 @@ function stepWorld(dt) {
     } else P.walk = 0;
     pantau(dt);
     for (const e of W.d.exits || []) if (W.lock) break; else if (!(e.if && !e.if()) && P.x >= e.r[0] * 16 && P.x < e.r[2] * 16 && P.y >= e.r[1] * 16 && P.y < e.r[3] * 16) { doExit(e); break; }
-  } seenStep(); if (!W.lock) P.still = busy || P.walk ? 0 : (P.still || 0) + dt; W.tuntun = Math.max(0, (W.tuntun || 0) - (busy ? 0 : dt)); asapDunia(dt);
+  } seenStep(); asapDunia(dt);
   for (const e of W.ents) { if (e.kind === 'npc' && !(e.if && !e.if())) stepNpc(e, dt, busy); if (e.kind === 'foe') stepFoe(e, dt, busy); }
   for (const b of W.birds) { if (!b.fly && Math.hypot(b.x - P.x, b.y - P.y) < 46) { b.fly = .01; b.vx = (b.x > P.x ? 1 : -1) * rnd(50, 80); b.vy = -rnd(30, 50); } if (b.fly) { b.fly += dt; b.x += b.vx * dt; b.y += b.vy * dt; if (b.fly > 6) { b.fly = 0; b.x = rnd(W.m.w); b.y = rnd(W.m.h * .3, W.m.h); } } }
   const g = camGoal(), c = W.cam, k = 1 - Math.exp(-dt * (c.to ? 30 : 9)); c.x = lerp(c.x, g[0], k); c.y = lerp(c.y, g[1], k); if (Math.abs(c.x - g[0]) < .04) c.x = g[0]; if (Math.abs(c.y - g[1]) < .04) c.y = g[1];
@@ -116,7 +116,7 @@ const angin = x => Math.sin(G.t * .9 + x * .013) + .6 * Math.sin(G.t * 1.7 + x *
 function sprGoyang(n, x, y, o) { const f = SPR[n], a = angin(x + W.cam.x) * (SEA ? 1 : 1.25), d = Math.abs(a) < .55 ? 0 : a > 0 ? 1 : -1; if (!d || f[3] < 14) { spr(n, x, y, o); return; } const src = im('atlas'), X = Q(x) - f[4], Y = Q(y) - f[5], h1 = R(f[3] * .34), h2 = R(f[3] * .62), e = Math.abs(a) > 1.25 ? d : 0; if (o.a !== undefined) ctx.globalAlpha = o.a; ctx.drawImage(src, f[0], f[1], f[2], h1, X + d + e, Y, f[2], h1); ctx.drawImage(src, f[0], f[1] + h1, f[2], h2 - h1, X + d, Y + h1, f[2], h2 - h1); ctx.drawImage(src, f[0], f[1] + h2, f[2], f[3] - h2, X, Y + h2, f[2], f[3] - h2); ctx.globalAlpha = 1; }
 // ---- pantulan di air: dibalik, digeser per baris supaya bergelombang, makin jauh makin pudar ----
 const PT = new Map(), airDi = (x, y) => { const c = code(R(x), R(y)); return SEA === 0 ? c === 2 || c === 3 || c === 5 : c === 3 || c === 5; };
-function pantul(n, se, ph) { const k = n + se + ph + NT; let c = PT.get(k); if (c) return c; const f = SPR[n], h = Math.min(f[3], 48); c = mk(f[2] + 6, h); const q = c.getContext('2d'), src = lembar(f, se); for (let r = 0; r < h; r++) { if (r % 7 === 5) continue; const dx = R(Math.sin(r * .62 + ph * 1.57) * (r > 3 ? 1.2 : .5)); q.globalAlpha = r < h * .35 ? .62 : r < h * .7 ? .44 : .26; q.drawImage(src, f[0], f[1] + f[3] - 1 - r, f[2], 1, 3 + dx, r, f[2], 1); } q.globalAlpha = .42; q.globalCompositeOperation = 'source-atop'; q.fillStyle = C('wa1', se); q.fillRect(0, 0, c.width, h); if (PT.size > 420) PT.clear(); PT.set(k, c); return c; }
+function pantul(n, se, ph) { const k = n + se + ph + NT; let c = PT.get(k); if (c) return c; const f = SPR[n], h = Math.min(f[3], 48); c = mk(f[2] + 6, h); const q = c.getContext('2d'), src = lembar(f, se); for (let r = 0; r < h; r++) { if (r % 7 === 5) continue; const dx = R(Math.sin(r * .62 + ph * 1.57) * (r > 3 ? 1.2 : .5)); q.globalAlpha = r < h * .35 ? .62 : r < h * .7 ? .44 : .26; q.drawImage(src, f[0], f[1] + f[3] - 1 - r, f[2], 1, 3 + dx, r, f[2], 1); } q.globalAlpha = .42; q.globalCompositeOperation = 'source-atop'; q.fillStyle = C('wa1', se); q.fillRect(0, 0, c.width, h); muat(PT, 420); PT.set(k, c); return c; }
 function drawPantul(n, x, y, flip) { const f = SPR[n]; if (!f) return; const c = pantul(n, SEA, Math.floor(G.t * 2.6) & 3), X = Q(x) - f[4] - 3, Y = Q(y) + f[3] - f[5]; if (flip) { ctx.save(); ctx.translate(Q(x), 0); ctx.scale(-1, 1); ctx.drawImage(c, -f[4] - 3, Y); ctx.restore(); } else ctx.drawImage(c, X, Y); }
 // jarak dari kaki benda ke air di bawahnya, -1 kalau tidak ada air
 const kaAir = (x, y) => { for (let g = 1; g < 20; g += 3) if (airDi(x, y + g)) return g < 4 ? 0 : g + 4; return -1; };
@@ -182,46 +182,37 @@ function weather(se, cx, cy) {
 }
 function drawWorld() {
   if (W.pic) { W.pic(); return; } const bebas = !W.lock && !UI.L.length;
-  KS = dim() ? kisi(SW) : 0; pakai(SW, () => {
-    if (W.turn) { drawMap(SEA); const o = W.turn; ctx.save(); circleClip(o.x, o.y, o.r); drawMap(o.to); ctx.restore(); if (o.r > 4) for (const [d, c] of [[0, 'wh'], [1, 'wh'], [3, o.to ? 'gold' : 'bl2']]) ring(o.x, o.y, o.r + d, c); } else { drawMap(SEA); lampLight(); if (SEA === 0) for (const d of W.dry) { const x = R((d.e ? d.e.x : d.x) - W.cam.x), y = R((d.e ? d.e.y - 8 : d.y) - W.cam.y); if (d.r < 2) continue; ctx.save(); circleClip(x, y, d.r); drawMap(1); ctx.restore(); } }
+  // musim seberang digambar sekali diam-diam selagi layarnya masih gelap, supaya Turn pertama tidak tersendat
+  if (W.hg !== W.id) { W.hg = W.id; if (S.f.turn && W.d.sea === undefined && W.m.out) lukis(SW, () => drawMap(1 - SEA), inti(SW), 1); }
+  KS = inti(SW) < SW ? 0 : dim() ? kisi(SW) : 0; lukis(SW, () => {
+    if (W.turn) ganti(W.turn, () => drawMap(SEA), () => drawMap(W.turn.to)); else { drawMap(SEA); lampLight(); if (SEA === 0) for (const d of W.dry) { const x = R((d.e ? d.e.x : d.x) - W.cam.x), y = R((d.e ? d.e.y - 8 : d.y) - W.cam.y); if (d.r < 2) continue; bukaan(x, y, d.r, () => drawMap(1)); } }
     if (bebas) inWorld(tandaDunia);
-  });
+  }, W.turn && inti(SW) < SW ? 2 : inti(SW)); // waktu musim berganti ada dua dunia yang digambar, jadi kisinya lebih kasar sebentar
   if (W.tb) drawScale(); if (bebas) hud();
 }
 // ---- penunjuk tujuan ----
-// Yang di layar: cincin emas di tanah dan panah besar. Yang di luar layar: lencana di tepi dengan arah dan jarak. Jejak cahaya muncul di awal cerita, sesudah tujuan berganti, atau kalau pemain diam.
+// Yang di layar: cincin emas di tanah dan panah besar. Yang di luar layar: lencana di tepi dengan arah dan jarak.
 function tandaDunia(cx, cy) {
-  const e = near(), g = goal(), t = goalAt(g); W.tj = null; if (W.tjs !== g.s + W.id) { W.tjs = g.s + W.id; W.tuntun = Math.max(W.tuntun || 0, 7); W.jl = null; }
+  const e = near(), g = goal(), t = goalAt(g); W.tj = null;
   if (t) {
-    if ((pro() || W.tuntun > 0 || P.still > 2.4) && S.opt.jejak !== 0) drawJejak(t, cx, cy); const x = t[0] * 16 - cx, y = t[1] * 16 - cy, m = 10, atas = ponsel() ? 30 : 26;
+    const x = t[0] * 16 - cx, y = t[1] * 16 - cy, m = 10, atas = ponsel() ? 30 : 26;
     if (x > m && y > atas && x < VW - m && y < VH - 6) { const k = G.t * 1.25 % 1, b = k < .5 ? R(Math.sin(k * 6.2832) * 5) : 0, dk = e && Math.hypot(e.x - t[0] * 16, e.y - t[1] * 16) < 14; if (t[3]) { const u = t[3] === 'u'; if (u) { ctx.save(); ctx.translate(0, Q(y) * 2 + 8); ctx.scale(1, -1); } icon('panah', x - 6, y - 14 - b); if (u) ctx.restore(); } else { if (!t[2]) cincin(x, y); if (!dk) icon('panah', x - 6, y - tinggi(t[0] * 16, t[1] * 16) - (t[2] ? 25 : 15) - b); } }
-    else W.tj = [x * SW / SC, y * SW / SC, R(Math.hypot(t[0] * 16 - P.x, t[1] * 16 - P.y) / 16)];
+    else W.tj = [Math.atan2(t[1] * 16 - P.y, t[0] * 16 - P.x), R(Math.hypot(t[0] * 16 - P.x, t[1] * 16 - P.y) / 16)];
   }
   if (e) { const h = e.kind === 'npc' ? (e.h || 34) : e.kind === 'post' ? 48 : e.kind === 'lamp' ? 46 : e.kind === 'use' ? (e.u.h || 30) : 26; if (e.kind !== 'npc' || !markOf(e)) icon(hint(e), e.x - cx - (hint(e) === 'talk' ? 4 : 5), e.y - cy - h + (G.t * 3 % 2 | 0)); if (!G.touch) cap('Z', e.x - cx + 8, e.y - cy - h + (e.kind === 'npc' && markOf(e) ? -1 : 0)); }
 }
 // cincin emas melebar di tanah
 function cincin(x, y) { for (const s of [0, .5]) { const k = (G.t * .8 + s) % 1, r = 5 + k * 13; if (k > .92) continue; const c = k < .35 ? 'wh' : k < .7 ? 'gold' : 'yl1', n = R(r * 5); for (let i = 0; i < n; i++) { if (k > .6 && i % 2) continue; const a = i / n * 6.2832; box(x + Math.cos(a) * r, y + 1 + Math.sin(a) * r * .5, 1, 1, c); } } }
-// peta jalan 8 piksel: 1 bisa dilewati. Dihitung sekali per peta dan musim
-function petaJalan() {
-  const m = W.m, k = W.id + SEA + (S.f.boat ? 1 : 0); if (W.pjk === k) return W.pj; const w = m.w >> 3, h = m.h >> 3, a = new Uint8Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const X = x * 8 + 4, Y = y * 8 + 6; a[y * w + x] = [[-5, -4], [5, -4], [-5, 1], [5, 1]].every(([p, q]) => okCode(code(X + p, Y + q))) ? 1 : 0; }
-  for (const s of W.solid) for (let y = Math.max(0, Math.floor((s[1] - 9) / 8)); y < Math.min(h, (s[1] + s[3]) / 8 + 1); y++) for (let x = Math.max(0, Math.floor((s[0] - 12) / 8)); x < Math.min(w, (s[0] + s[2]) / 8 + 1); x++) { const X = x * 8 + 4, Y = y * 8 + 6; if (X + 5 > s[0] && X - 5 < s[0] + s[2] && Y + 1 > s[1] && Y - 4 < s[1] + s[3]) a[y * w + x] = 0; } W.pjk = k; W.jl = null; return W.pj = a;
-}
-function cariJejak(t) {
-  const a = petaJalan(), w = W.m.w >> 3, h = W.m.h >> 3, dari = new Int32Array(w * h).fill(-1), Q_ = new Int32Array(w * h); let s = clamp(P.y - 2 >> 3, 0, h - 1) * w + clamp(P.x >> 3, 0, w - 1), n = 0, i = 0; dari[s] = s; Q_[n++] = s; const gx = t[0] * 2 - .5, gy = t[1] * 2 - .7; let b = s, bd = 1e9;
-  while (i < n) { const c = Q_[i++], x = c % w, y = c / w | 0, d = Math.hypot(x - gx, y - gy); if (d < bd) { bd = d; b = c; } if (d < 1) break; for (const [p, q] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + p, Y = y + q, c2 = Y * w + X; if (X < 0 || Y < 0 || X >= w || Y >= h || dari[c2] >= 0 || !a[c2]) continue; dari[c2] = c; Q_[n++] = c2; } }
-  if (bd > 6) return []; const L = []; for (let c = b; c !== s; c = dari[c]) L.push([(c % w) * 8 + 4, (c / w | 0) * 8 + 6]); L.reverse(); return L.map((q, i) => { let X = 0, Y = 0, k = 0; for (let j = Math.max(0, i - 2); j <= Math.min(L.length - 1, i + 2); j++) { X += L[j][0]; Y += L[j][1]; k++; } return [X / k, Y / k]; });
-}
-function drawJejak(t, cx, cy) {
-  const k = (P.x >> 4) + ',' + (P.y >> 4) + ',' + t[0] + t[1] + SEA; if (W.jlk !== k || !W.jl) { if (G.t - (W.jlt || -9) > .25) { W.jl = cariJejak(t); W.jlk = k; W.jlt = G.t; } } const L = W.jl; if (!L || L.length < 4) return;
-  const n = L.length, f = G.t * 5; for (let i = 0; i < 11; i++) { const p = 1.5 + i * 2 + f % 2, j = Math.floor(p); if (j >= n - 1) break; const u = p - j, x = lerp(L[j][0], L[j + 1][0], u), y = lerp(L[j][1], L[j + 1][1], u), d = Math.hypot(x - P.x, y - P.y); if (d < 9) continue; const s = i > 7 ? 2 : 3, c = (Math.floor(f / 2) + i) % 3 ? 'gold' : 'wh', X = x - cx - (s >> 1), Y = y - cy - 1; box(X - 1, Y, s + 2, s, 'ink'); box(X, Y - 1, s, s + 2, 'ink'); if (s === 3) { box(X, Y + 1, 3, 1, c); box(X + 1, Y, 1, 3, c); } else box(X, Y, s, s, c); }
-}
 // lencana di tepi layar: arah ke tujuan dan berapa langkah lagi
 function lencana(q) {
-  const [x, y, jauh] = q, a = Math.atan2(y - VH / 2, x - VW / 2), kn = miniOn() ? 0 : 0, m = 15, x0 = m, x1 = VW - m, y0 = 34, y1 = VH - (G.touch ? 52 : 18), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, dx = Math.cos(a), dy = Math.sin(a), k = Math.min((x1 - x0) / 2 / Math.abs(dx || .001), (y1 - y0) / 2 / Math.abs(dy || .001)); let X = R(cx + dx * k), Y = R(cy + dy * k); if (miniOn()) { const [mx, my, mw, mh] = miniR(); if (X > mx - 16 && Y < my + mh + 28) { if (dy < -.5 && Math.abs(dx) < .8) X = mx - 18; else Y = my + mh + 30; } }
-  const den = G.t * 1.5 % 1, b = den < .5 ? Math.sin(den * 6.2832) * 2.4 : 0, P_ = R(b); for (const [r, c] of [[12, 'ink'], [11, den < .5 ? 'wh' : 'gold'], [9, 'ink']]) cakramBox(X, Y, r, c); segitiga(X + dx * P_, Y + dy * P_, a, 7, 'gold'); const s = jauh + ' m', w = tw_(s); text(s, clamp(X, w / 2 + 2, VW - w / 2 - 2), Y + (dy > .6 && Y > VH - 40 ? -22 : 14), 'yl2', { al: 'c', ol: 1 });
+  const [a, jauh] = q, m = 16, x0 = m, x1 = VW - m, y0 = 36, y1 = VH - 28, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, dx = Math.cos(a), dy = Math.sin(a), k = Math.min((x1 - x0) / 2 / Math.abs(dx || .001), (y1 - y0) / 2 / Math.abs(dy || .001)); let X = R(cx + dx * k), Y = R(cy + dy * k);
+  if (miniOn()) { const [mx, my, mw, mh] = miniR(); if (X > mx - 16 && Y < my + mh + 28) { if (dy < -.5 && Math.abs(dx) < .8) X = mx - 18; else Y = my + mh + 30; } }
+  if (G.touch && X > VW - 66 && Y > VH - 66) { if (Math.abs(dy) > .6) X = VW - 66; else Y = VH - 72; } // jangan menutupi tombol A
+  const den = G.t * 1.5 % 1, P_ = R(den < .5 ? Math.sin(den * 6.2832) * 2.4 : 0); for (const [r, c] of [[13, 'ink'], [12, den < .5 ? 'wh' : 'gold'], [10, 'ink']]) cakramBox(X, Y, r, c); mataPanah(X + dx * P_, Y + dy * P_, a, 9, 'gold'); const s = jauh + ' m', w = tw_(s); text(s, clamp(X, w / 2 + 2, VW - w / 2 - 2), Y + 15, 'yl2', { al: 'c', ol: 1 });
 }
 const cakramBox = (x, y, r, c) => { for (let j = -r; j <= r; j++) { const w = Math.sqrt(r * r + r * .6 - j * j) | 0; box(x - w, y + j, w * 2 + 1, 1, c); } };
-function segitiga(x, y, a, r, c) { const ca = Math.cos(a), sa = Math.sin(a); for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const u = i * ca + j * sa, v = -i * sa + j * ca; if (u > -r * .5 && u < r * .85 && Math.abs(v) <= (r * .85 - u) * .66) box(x + i, y + j, 1, 1, c); } }
+// mata panah ramping dengan lekukan di belakang, supaya arahnya jelas juga waktu miring
+function mataPanah(x, y, a, r, c) { const ca = Math.cos(a), sa = Math.sin(a); for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const u = (i * ca + j * sa) / r, v = Math.abs(-i * sa + j * ca) / r; if (u < 1 && u > -.8 && v <= (1 - u) * .4 && (u > -.35 || v >= (-.35 - u) * 1.35)) box(R(x) + i, R(y) + j, 1, 1, c); } }
 function hud() {
   const g = goal(), k = W.jdl === g.s ? G.t - W.jdt : (W.jdl = g.s, W.jdt = G.t, 0); icon(SEA ? 'fire' : 'water', 5, 5);
   if (W.lbl > 0) { const n = W.d.name, k = Math.min(1, W.lbl * 3), w = tw_(n) + 16; panel(R(VW / 2 - w / 2), R(-16 + 24 * k), w, 15, { f: 'mg0', b: 'yl2' }); text(n, VW / 2, R(-16 + 24 * k) + 4, 'yl2', { al: 'c' }); }

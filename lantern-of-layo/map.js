@@ -32,7 +32,7 @@ function mapCols(id, se) {
   for (const [n, X, Y] of MAPS[id].obj) { const c = ROOF[n]; if (!c) continue; const bw = Math.max(2, R(SOLID[n][0] / 16)), bx = R(X / 16 - bw / 2), by = R(Y / 16) - 2; for (let j = 0; j < 2; j++) for (let i = 0; i < bw; i++) if (bx + i >= 0 && bx + i < w && by + j >= 0 && by + j < h) a[(by + j) * w + bx + i] = c; }
   return MB[k] = a;
 }
-function mapPic(id, seen, se) { const [w, h] = mapWH(id), a = mapCols(id, se), c = mk(w, h), q = c.getContext('2d'); for (let i = 0; i < w * h; i++) if (seen[i]) { q.fillStyle = PAL[se][a[i]] || a[i]; q.fillRect(i % w, i / w | 0, 1, 1); } return c; }
+function mapPic(id, seen, se) { const [w, h] = mapWH(id), a = mapCols(id, se), c = mk(w, h), q = c.getContext('2d'), D = q.createImageData(w, h), W3 = {}; for (let i = 0; i < w * h; i++) if (seen[i]) { const [r, g, b] = W3[a[i]] ||= RGB(PAL[se][a[i]] || a[i]); D.data.set([r, g, b, 255], i * 4); } q.putImageData(D, 0, 0); return c; }
 // ruangan dalam: ditandai di pintunya
 const LUARNYA = { home: ['layo', 34.5, 12.6], snail: ['layo', 22.6, 13], aula: ['gudang', 14, 3], kelas: ['darat', 35, 9.6], lumbungd: ['darat', 10, 8.8], obat: ['hilir', 10.6, 25.8], sdalam: ['layo', 22.6, 13], rbaung: ['layo', 4.6, 27.2], rrukiah: ['layo', 16.6, 26.2], rayu: ['layo', 37, 24.2], rjuru: ['layo', 15.4, 9], dlanggar: ['layo', 5.6, 12], rrusli: ['darat', 28.8, 15.2] };
 const dot = (x, y, c, s = 3) => { x = R(x); y = R(y); const h = s >> 1; box(x - h - 1, y - h, s + 2, s, 'ink'); box(x - h, y - h - 1, s, s + 2, 'ink'); box(x - h, y - h, s, s, c); };
