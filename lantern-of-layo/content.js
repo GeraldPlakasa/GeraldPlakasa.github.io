@@ -40,6 +40,9 @@ const IT = {
   daun: { n: 'Daun Sirih', ic: 'daun', t: 'use', cure: 1, price: 12, d: 'Dipakai saat Battle. Hapus Poison, Burn, Slow, dan Weak.' },
   garam: { n: 'Minyak Angin', ic: 'garam', t: 'use', rev: 1, price: 70, d: 'Oleskan ke teman yang KO. Dia bangun dengan setengah HP.' },
   obor: { n: 'Obor Getah', ic: 'obor', t: 'bomb', el: 'fire', dmg: 65, price: 30, d: 'Dilempar saat Battle. Damage Fire ke semua musuh.' },
+  salai: { n: 'Ikan Salai', ic: 'salai', t: 'use', hp: 320, price: 85, d: 'Ikan asap Bik Nona. Pulihkan 320 HP.' },
+  besi: { n: 'Besi Tua', ic: 'besi', t: 'mat', price: 40, d: 'Bahan untuk memperkuat Weapon di Wak Besi.' },
+  serat: { n: 'Serat Purun', ic: 'serat', t: 'mat', price: 36, d: 'Bahan untuk memperkuat Armor di Cek Ayu.' },
   galah1: { n: 'Galah Perahu', ic: 'galah', t: 'w', who: 'damar', atk: 3, price: 0, d: 'Tongkat untuk mendorong perahu.' },
   galah2: { n: 'Galah Ulin', ic: 'galah', t: 'w', who: 'damar', atk: 10, price: 120, d: 'Dari kayu ulin. Keras dan berat.' },
   galah3: { n: 'Galah Besi', ic: 'galah', t: 'w', who: 'damar', atk: 19, price: 380, d: 'Ujungnya dipasangi besi oleh Wak Besi.' },
@@ -63,6 +66,25 @@ const IT = {
   sisik: { n: 'Sisik Nyai Putih', ic: 'jimat', t: 'c', atk: 5, mag: 5, def: 5, spd: 2, d: 'Selalu dingin, biar siang bolong.' },
   mutiara: { n: 'Air Mata Antu Banyu', ic: 'jimat', t: 'c', mag: 9, jp: 20, d: 'Dingin dan tidak pernah kering. Tanda terima kasih.' },
   kumis: { n: 'Kumis Kakek', ic: 'jimat', t: 'c', atk: 9, spd: 4, d: 'Tiga helai. Dia sendiri yang memberikannya.' },
+  pena: { n: 'Pena Bambu', ic: 'kertas', t: 'c', mag: 6, jp: 14, d: 'Hadiah dari Bu Halimah. Ujungnya masih runcing.' },
+  kalung: { n: 'Kalung Jeringau', ic: 'jimat', t: 'c', hp: 60, def: 4, d: 'Ramuan Mak Itam. Baunya mengusir apa saja.' },
+  kuncil: { n: 'Kunci Lumbung', ic: 'jimat', t: 'c', def: 9, hp: 20, d: 'Dititipi Wak Timah. Artinya kamu dipercaya.' },
+  bulir: { n: 'Bulir Pertama', ic: 'padi', t: 'c', hp: 40, jp: 12, atk: 2, d: 'Panen pertama Mang Rusli. Diikat benang merah.' },
+  palu: { n: 'Palu Lelang', ic: 'palu', t: 'c', atk: 8, spd: 2, d: 'Punya Juru Lelang. Menunggu barang yang pantas.' },
+  mahkota: { n: 'Mahkota Kepiting', ic: 'jimat', t: 'c', atk: 6, mag: 6, spd: 3, d: 'Kebesaran untuk kepiting, pas untuk kamu.' },
+  minyak: { n: 'Minyak Lampu', ic: 'minyak', t: 'key', price: 25, d: 'Untuk lampu di makam Sang Pendiri.' },
+  beras: { n: 'Beras Jatah', ic: 'beras', t: 'key', d: 'Tiga kaleng. Yang satu buat Bapak.' },
+  damarg: { n: 'Getah Damar', ic: 'minyak', t: 'key', d: 'Untuk menutup yang bocor. Namanya sama dengan namamu.' },
+  salinan: { n: 'Salinan Surat', ic: 'kertas', t: 'key', d: 'Salinan surat jual hujan. Dua cap jempol, satu ada garisnya.' },
+  gayung: { n: 'Segayung Air', ic: 'gayung', t: 'key', d: 'Air sumur untuk Buyung. Jangan sampai tumpah.' },
+  surats: { n: 'Surat Anak Sekolah', ic: 'kertas', t: 'key', d: 'Untuk Wak Karim, Wak Besi, Cek Ayu, dan Bik Nona.' },
+  ulin: { n: 'Kayu Ulin', ic: 'kulit', t: 'key', d: 'Sebatang ulin utuh untuk lunas perahu.' },
+  benih: { n: 'Bibit Padi', ic: 'padi', t: 'key', d: 'Untuk tiga petak sawah Mang Rusli.' },
+  paluk: { n: 'Palu yang Hanyut', ic: 'palu', t: 'key', d: 'Punya Juru Lelang. Gagangnya digigit ikan.' },
+  kayus: { n: 'Kayu Rambai', ic: 'kulit', t: 'key', d: 'Kayu asap untuk Bik Nona.' },
+  jer: { n: 'Jeringau', ic: 'daun', t: 'key', d: 'Untuk Mak Itam. Cuma muncul saat airnya surut.' },
+  sam: { n: 'Sambiloto', ic: 'daun', t: 'key', d: 'Untuk Mak Itam. Pahitnya luar biasa.' },
+  ter: { n: 'Teratai Muara', ic: 'biji', t: 'key', d: 'Untuk Mak Itam. Tumbuh di pulau kecil di muara.' },
   mainan: { n: 'Perahu Mainan', ic: 'galah', t: 'key', d: 'Di bawahnya ada goresan nama: RINTIK.' },
   buku: { n: 'Buku Kerani', ic: 'kertas', t: 'key', d: 'Daftar semua barang di Gudang Hujan.' },
   lantern: { n: 'Lentera', ic: 'light', t: 'key', d: 'Bisa memanggil atau menyurutkan air di tiang belang.' },
@@ -82,6 +104,7 @@ const IT = {
 const ES = {
   hit: { n: '', k: 'phys', p: 1, t: 'one' }, spine: { n: 'Spine Flick', k: 'phys', p: 1.35, t: 'one' }, drain: { n: 'Long Drink', k: 'mag', p: 1.1, t: 'one', drain: .6 }, lash: { n: 'Grass Lash', k: 'phys', p: .7, t: 'all' }, choke: { n: 'Tangle', k: 'mag', p: .8, t: 'one', st: 'slow', ch: .7 }, gulp: { n: 'Gulp', k: 'phys', p: 1.6, t: 'one' }, scorch: { n: 'Scorch', k: 'mag', p: 1.2, t: 'one', el: 'fire', st: 'burn', ch: .45 }, spread: { n: 'Spread', k: 'mag', p: .75, t: 'all', el: 'fire', st: 'burn', ch: .2 },
   gore: { n: 'Gore', k: 'phys', p: 1.55, t: 'one' }, sting: { n: 'Hundred Feet', k: 'phys', p: 1.05, t: 'one', st: 'poison', ch: .6 }, steal: { n: 'Collect Fee', k: 'phys', p: .9, t: 'one', steal: 12 }, spit: { n: 'Venom Spit', k: 'mag', p: 1.3, t: 'one', st: 'poison', ch: .5 }, sway: { n: 'Sway', k: 'mag', p: .5, t: 'all', st: 'weak', ch: .4 }, shell: { n: 'Shell Up', k: 'buff', st: 'defUp', t: 'self' }, snap: { n: 'Snap', k: 'phys', p: 1.5, t: 'one' }, roll: { n: 'Death Roll', k: 'phys', p: 1.8, t: 'one' }, lure: { n: 'Drowned Light', k: 'mag', p: 1.2, t: 'one', st: 'weak', ch: .4 }, cold: { n: 'Cold Hands', k: 'mag', p: .8, t: 'all' }, pour: { n: 'Bottled Storm', k: 'mag', p: .95, t: 'all', el: 'water' }, stamp: { n: 'Overdue', k: 'mag', p: 1.35, t: 'one', st: 'weak', ch: .5 }, audit: { n: 'Audit', k: 'mag', p: .8, t: 'all', st: 'slow', ch: .3 }, choked: { n: 'Mouthful of Dust', k: 'phys', p: 1.4, t: 'one', st: 'weak', ch: .3 }, repo: { n: 'Repossess', k: 'phys', p: .95, t: 'all' },
+  gnaw: { n: 'Gnaw', k: 'phys', p: 1.25, t: 'one' }, fee: { n: 'Late Fee', k: 'mag', p: 1.15, t: 'one', steal: 15 }, dipper: { n: 'Full Dipper', k: 'phys', p: 1.45, t: 'one', st: 'slow', ch: .4 },
   wail: { n: 'Wail', k: 'mag', p: .75, t: 'all', st: 'weak', ch: .35 }, pull: { n: 'Pull Under', k: 'phys', p: 1.45, t: 'one', st: 'slow', ch: .4 }, tideC: { n: 'Air sungai tertarik mundur...', charge: 'tide' }, tide: { n: 'The River Comes', k: 'mag', p: 1.45, t: 'all', el: 'water' }, claw: { n: 'Claw', k: 'phys', p: 1.25, t: 'one' }, crouchC: { n: 'Kakek menahan napas...', charge: 'leap' }, leap: { n: 'The Leap', k: 'phys', p: 1.4, t: 'all' }, moonroar: { n: 'Roar', k: 'mag', p: .8, t: 'all', st: 'weak', ch: .4 }, jaws: { n: 'Old Jaws', k: 'phys', p: 1.5, t: 'one' }, tail: { n: 'Tail', k: 'phys', p: .85, t: 'all' }, sinkC: { n: 'Nyai Putih menyelam...', charge: 'rise' }, rise: { n: 'Rise', k: 'phys', p: 1.55, t: 'all' }, bask: { n: 'Bask', k: 'heal', p: .04, t: 'self' }, bid: { n: 'Lowball', k: 'mag', p: 1.25, t: 'one', st: 'weak', ch: .4 }, para: { n: 'Parasol', k: 'phys', p: 1.4, t: 'one' }, shade: { n: 'Fine Print', k: 'mag', p: .85, t: 'all', st: 'slow', ch: .35 }, dryup: { n: 'closes his ledger. The water leaves.', turn: 1 }, glare: { n: 'Noon', k: 'mag', p: .85, t: 'all', el: 'fire', st: 'burn', ch: .3 }, crush: { n: 'Cracked Fist', k: 'phys', p: 1.5, t: 'one' }, hundredC: { n: 'Sang Kemarau menarik napas panjang...', charge: 'hundred' }, hundred: { n: 'Hundred Dry Days', k: 'mag', p: 1.5, t: 'all', el: 'fire' },
 };
 const EN = {
@@ -102,17 +125,28 @@ const EN = {
   debu: { n: 'Penjaga Debu', hab: 'dry', hp: 518, atk: 66, mag: 25, def: 24, spd: 12, xp: 94, g: 64, sh: 4, wk: ['water', 'wind'], ai: [[3, 'hit'], [2, 'choked'], [1, 'repo']], drop: ['pindangm', .2] },
   kepiting: { n: 'Kepiting Bakau', hp: 78, atk: 19, mag: 8, def: 16, spd: 8, xp: 28, g: 13, sh: 3, wk: ['fire', 'mud'], ai: [[3, 'hit'], [1, 'shell'], [2, 'snap']], drop: ['kemplang', .3] },
   kalong: { n: 'Kalong', hp: 118, atk: 27, mag: 22, def: 8, spd: 19, xp: 33, g: 16, sh: 2, wk: ['wind', 'hit'], ai: [[3, 'hit'], [2, 'drain'], [1, 'sway']], drop: ['biji', .25] },
+  tikus: { n: 'Tikus Lumbung', hp: 26, atk: 9, mag: 5, def: 3, spd: 12, xp: 12, g: 6, sh: 2, wk: ['hit', 'fire'], ai: [[4, 'hit'], [1, 'gnaw']], drop: ['kemplang', .3] },
+  penagih: { n: 'Penagih', boss: 1, hab: 'dry', hp: 1180, atk: 27, mag: 27, def: 11, spd: 12, xp: 170, g: 130, sh: 5, wk: ['fire', 'hit'], ai: [[3, 'hit'], [2, 'stamp'], [2, 'fee'], [1, 'audit']] },
+  jurutakar: { n: 'Juru Takar', boss: 1, hab: 'wet', hp: 3000, atk: 48, mag: 44, def: 19, spd: 12, xp: 420, g: 260, sh: 5, wk: ['hit', 'mud'], rs: ['water'], ai: [[3, 'hit'], [2, 'dipper'], [2, 'pour'], [1, 'fee']] },
+  kepitingraja: { n: 'Kepiting Raja', boss: 1, hp: 820, atk: 27, mag: 14, def: 22, spd: 9, xp: 190, g: 160, sh: 6, wk: ['fire', 'mud'], ai: [[3, 'hit'], [2, 'snap'], [1, 'shell']] },
+  celengtua: { n: 'Celeng Tua', boss: 1, hab: 'dry', hp: 2250, atk: 44, mag: 14, def: 19, spd: 14, xp: 340, g: 240, sh: 5, wk: ['water', 'wind'], ai: [[3, 'hit'], [3, 'gore'], [1, 'tail']] },
+  labibuta: { n: 'Labi Buta', boss: 1, hab: 'wet', hp: 3300, atk: 58, mag: 26, def: 34, spd: 7, xp: 560, g: 340, sh: 6, wk: ['mud', 'fire'], ai: [[3, 'hit'], [2, 'snap'], [2, 'roll'], [1, 'shell']] },
   tomantua: { n: 'Toman Tua', boss: 1, hab: 'wet', hp: 620, atk: 27, mag: 12, def: 10, spd: 12, xp: 130, g: 80, sh: 4, wk: ['mud', 'wind'], ai: [[3, 'hit'], [3, 'gulp'], [1, 'tail']] },
-  jurukur: { n: 'Juru Ukur', boss: 1, hab: 'dry', hp: 1350, atk: 38, mag: 36, def: 15, spd: 13, xp: 210, g: 160, sh: 4, wk: ['fire', 'hit'], ai: [[3, 'hit'], [2, 'stamp'], [2, 'audit'], [1, 'shell']] },
+  jurukur: { n: 'Juru Ukur', boss: 1, hab: 'dry', hp: 1480, atk: 40, mag: 38, def: 15, spd: 13, xp: 210, g: 160, sh: 4, wk: ['fire', 'hit'], ai: [[3, 'hit'], [2, 'stamp'], [2, 'audit'], [1, 'shell']] },
   antubanyu: { n: 'Antu Banyu', boss: 1, hab: 'wet', hp: 800, atk: 23, mag: 24, def: 9, spd: 11, xp: 130, g: 120, sh: 5, wk: ['fire', 'wind'], rs: ['water'], ai: [[3, 'pull'], [2, 'wail'], [2, 'tideC']] },
-  belang: { n: 'Kakek', boss: 1, hab: 'dry', hp: 2350, atk: 40, mag: 34, def: 16, spd: 15, xp: 300, g: 240, sh: 5, wk: ['water', 'mud'], ai: [[4, 'claw'], [2, 'moonroar'], [2, 'crouchC']] },
-  putih: { n: 'Nyai Putih', boss: 1, hab: 'wet', hp: 3700, atk: 63, mag: 51, def: 24, spd: 11, xp: 560, g: 400, sh: 6, wk: ['wind', 'fire'], rs: ['water'], ai: [[3, 'jaws'], [2, 'tail'], [2, 'sinkC'], [1, 'bask']] },
-  tuan: { n: 'Tuan Kemarau', boss: 1, hab: 'dry', hp: 3300, atk: 62, mag: 66, def: 24, spd: 16, xp: 0, g: 0, sh: 5, wk: ['hit', 'water'], ai: [[3, 'para'], [3, 'bid'], [2, 'shade']] },
-  kemarau: { n: 'Sang Kemarau', boss: 1, hab: 'dry', hp: 5700, atk: 82, mag: 79, def: 27, spd: 13, xp: 900, g: 0, sh: 7, wk: ['water', 'mud'], rs: ['fire'], ai: [[3, 'crush'], [3, 'glare'], [2, 'hundredC']] },
+  belang: { n: 'Kakek', boss: 1, hab: 'dry', hp: 2650, atk: 43, mag: 37, def: 16, spd: 15, xp: 300, g: 240, sh: 5, wk: ['water', 'mud'], ai: [[4, 'claw'], [2, 'moonroar'], [2, 'crouchC']] },
+  putih: { n: 'Nyai Putih', boss: 1, hab: 'wet', hp: 4300, atk: 68, mag: 55, def: 24, spd: 11, xp: 560, g: 400, sh: 6, wk: ['wind', 'fire'], rs: ['water'], ai: [[3, 'jaws'], [2, 'tail'], [2, 'sinkC'], [1, 'bask']] },
+  tuan: { n: 'Tuan Kemarau', boss: 1, hab: 'dry', hp: 4000, atk: 67, mag: 71, def: 24, spd: 16, xp: 0, g: 0, sh: 5, wk: ['hit', 'water'], ai: [[3, 'para'], [3, 'bid'], [2, 'shade']] },
+  kemarau: { n: 'Sang Kemarau', boss: 1, hab: 'dry', hp: 7000, atk: 89, mag: 86, def: 27, spd: 13, xp: 900, g: 0, sh: 7, wk: ['water', 'mud'], rs: ['fire'], ai: [[3, 'crush'], [3, 'glare'], [2, 'hundredC']] },
 };
 const STN = { poison: 'Poison', burn: 'Burn', slow: 'Slow', weak: 'Weak', atkUp: 'ATK Up', defUp: 'DEF Up', taunt: 'Big Belly' }, GOOD = new Set(['atkUp', 'defUp', 'taunt']);
 const need = l => Math.floor(16 * Math.pow(l, 1.3));
-function statOf(m) { const h = HERO[m.id], s = {}; for (const k in h.base) s[k] = Math.round(h.base[k] + h.gr[k] * (m.lv - 1)); for (const q of Object.values(m.eq || {})) if (q) for (const k in s) s[k] += IT[q][k] || 0; return s; }
+// ---- upgrade: menempel di slot tiap pahlawan, jadi tidak hilang waktu ganti barang ----
+const UPW = [0, 3, 6, 10, 14, 19], UPD = [0, 2, 4, 7, 10, 14], UPH = [0, 8, 18, 30, 44, 60], UPKOIN = [0, 30, 70, 130, 210, 320];
+const upLv = (m, k) => (m.up || {})[k] || 0, upMax = () => S.st < 3 ? 1 : Math.min(5, 2 + (S.f.seal || 0));
+// bahan yang dijatuhkan musuh
+const MAT = { betok: ['serat', .1], lintah: ['serat', .22], kumpai: ['serat', .3], kepiting: ['besi', .3], toman: ['besi', .18], beruk: ['serat', .24], kelabang: ['besi', .3], celeng: ['besi', .24], tedung: ['serat', .24], kalong: ['serat', .24], labi: ['besi', .34], buaya: ['besi', .26], hanyut: ['serat', .3], tempayan: ['besi', .34], kerani: ['serat', .3], debu: ['besi', .34], apilebak: ['besi', .12] };
+function statOf(m) { const h = HERO[m.id], s = {}; for (const k in h.base) s[k] = Math.round(h.base[k] + h.gr[k] * (m.lv - 1)); for (const q of Object.values(m.eq || {})) if (q) for (const k in s) s[k] += IT[q][k] || 0; if (m.eq && m.eq.w) s[m.id === 'seroja' ? 'mag' : 'atk'] += UPW[upLv(m, 'w')]; if (m.eq && m.eq.a) { s.def += UPD[upLv(m, 'a')]; s.hp += UPH[upLv(m, 'a')]; } return s; }
 const skillsOf = m => HERO[m.id].sk.filter(([l]) => typeof l === 'number' ? l <= m.lv : (S.f.seal || 0) >= +l.slice(4)).map(([, s]) => s);
-const newHero = (id, lv) => { const m = { id, lv, xp: 0, eq: { ...HERO[id].eq }, hp: 1, jp: 1 }; const s = statOf(m); m.hp = s.hp; m.jp = s.jp; return m; };
+const newHero = (id, lv) => { const m = { id, lv, xp: 0, eq: { ...HERO[id].eq }, up: { w: 0, a: 0 }, hp: 1, jp: 1 }; const s = statOf(m); m.hp = s.hp; m.jp = s.jp; return m; };
 function dmgCalc(a, d, sk, o = {}) { const A = (sk.k === 'mag' ? a.mag : a.atk) * (a.st.atkUp ? 1.3 : 1) * (a.st.weak ? .72 : 1), D = d.def * (d.st.defUp ? 1.45 : 1) * (sk.k === 'mag' ? .8 : 1); let v = A * (sk.p || 1) * 2 * A / (A + D * 1.35); if (o.weak) v *= 1.35; if (o.resist) v *= .55; if (d.broken) v *= 1.55; if (d.guard || d.st.taunt) v *= .5; v *= .93 + Math.random() * .14; return Math.max(1, Math.round(v * (o.mul || 1))); }

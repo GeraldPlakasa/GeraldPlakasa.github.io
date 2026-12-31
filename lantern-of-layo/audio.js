@@ -65,6 +65,21 @@ const AU = (() => {
       T('suling', .4, .3, { l: 'dry', pool: [['E5:6 .:2 | D5:4 .:4', 'A4:6 .:2 | .:8', 0, 0, 0], ['C5:4 A4:4 | G4:6 .:2', 0, 0]] }),
       T('bas', .5, 0, { l: 'rain', n: 'C3:3 G2:3 C3:2 | F2:3 C3:3 A2:2 | A2:3 E3:3 A2:2 | G2:3 D3:3 G2:2 | C3:3 G2:3 C3:2 | F2:3 C3:3 F2:2 | G2:3 D3:3 B2:2 | C3:3 G2:3 C3:2 | A2:3 E3:3 A2:2 | F2:3 C3:3 F2:2 | C3:3 G2:3 C3:2 | G2:3 D3:3 G2:2 | A2:3 E3:3 A2:2 | E2:3 B2:3 G2:2 | F2:3 C3:3 F2:2 | C3:3 G2:3 C3:2' }),
       T('rebana', .5, -.1, { l: 'rain', pt: ['4.21.12.', '4.21.122', '4.21412.', '4.21.1.3'] }), T('rebana', .5, .35, { l: 'dry', pt: ['....5.5.', '..5...5.', '5...5...'] }), T('lonceng', .24, .5, { l: 'rain', pool: [['.:3 G5:5 | .:6 E5:2', '.:5 C6:3 | .:8', 0], ['.:2 D6:6 | .:8', '.:7 A5:1 | G5:8', 0]] })] },
+    // Layo Hilir: motif yang sama jadi lagu orang jualan. Waktu kemarau tinggal petikannya
+    hilir: { bpm: 112.5, keep: 1, wet: .4, tr: [
+      T('gitar', .55, -.25, { ch: 'Am C Dm7 G Am C F Am', pt: PT.alir }),
+      T('akor', .7, .15, { l: 'rain', n: ['A4 C5 D5 E5:2 E5 D5 C5 | G4:2 C5:2 E5:4 | D5 E5 D5 C5 A4:2 C5:2 | D5:6 .:2 | A4 C5 D5 E5:2 E5 G5 E5 | C5:2 E5:2 G5:4 | A5 G5 E5 D5 C5:2 D5:2 | A4:6 .:2', Z(8), 'C5+E5:3 .:5 | C5+E5:3 .:5 | A4+D5:3 .:5 | B4+D5:3 .:5 | C5+E5:3 .:5 | C5+G5:3 .:5 | A4+C5:3 .:5 | A4+C5:6 .:2'].join(' ') }),
+      T('suling', .6, .3, { l: 'rain', n: [Z(8), 'A4 C5 D5 E5:2 E5 D5 C5 | ~G4:2 C5:2 E5:4 | D5 E5 D5 C5 A4:2 C5:2 | ~D5:6 .:2 | E5:2 D5 C5 A4:4 | C5:2 D5 E5 ~G5:4 | A5:2 G5 E5 D5:2 C5:2 | A4:6 .:2', Z(8)].join(' ') }),
+      T('suling', .36, .3, { l: 'dry', pool: [['A4:6 .:2 | .:8', 'E5:4 D5:4 | A4:6 .:2', 0, 0], ['.:8 | D5:6 .:2', 0, 0], [0, 0, 'C5:4 A4:4 | .:8']] }),
+      T('bas', .5, 0, { l: 'rain', n: 'A2:3 E3:3 A2:2 | C3:3 G2:3 C3:2 | D3:3 A2:3 D3:2 | G2:3 D3:3 G2:2 | A2:3 E3:3 A2:2 | C3:3 G2:3 E2:2 | F2:3 C3:3 F2:2 | A2:3 E3:3 G2:2' }),
+      T('rebana', .55, -.1, { l: 'rain', pt: ['4.12.412', '4.1244.2', '4.12.4.2', '4112.412'] }), T('rebana', .45, .35, { l: 'dry', pt: ['....5...', '..5...5.', '........'] }), T('lonceng', .26, .5, { l: 'rain', pool: [['E6:2 A5:2 E6:4 | .:8', '.:4 G5:1 A5:3 | .:8', 0], ['.:6 D6:2 | .:8', 0, 0]] }), T('rebana', .55, 0, { l: 'kejar', pt: ['4.4.4.4.'] })] },
+    // Layo Darat: tenang, melodi panjang, seperti orang menunggu padi
+    darat: { bpm: 75, keep: 1, wet: .55, tr: [
+      T('gitar', .6, -.2, { ch: 'C F Am G F C Dm7 G', pt: PT.tenang }),
+      T('gitar', .78, .12, { n: ['E5:2 D5 C5 G4:4 | A4:2 C5:2 D5:4 | E5:2 G5 E5 C5:4 | D5:6 .:2 | A4:2 C5 D5 E5:4 | G5:2 E5 C5 E5:4 | D5:2 C5 A4 C5:4 | D5:4 G4:4', Z(8)].join(' ') }),
+      T('suling', .55, .28, { l: 'rain', n: [Z(8), 'E5:2 D5 C5 ~G4:4 | A4:2 C5:2 D5:4 | E5:2 G5 E5 C5:4 | ~D5:6 .:2 | A4:2 C5 D5 E5:4 | G5:2 E5 C5 E5:4 | D5:2 C5 A4 C5:4 | ~D5:8'].join(' ') }),
+      T('hum', .22, -.3, { n: 'C4+E4:8 A3+C4:8 A3+E4:8 G3+D4:8 A3+C4:8 G3+E4:8 A3+D4:8 G3+D4:8' }), T('suling', .34, .3, { l: 'dry', pool: [[0, 'E5:6 .:2 | .:8', 0], [0, 'A4:4 G4:4 | .:8', 0]] }),
+      T('bas', .44, 0, { l: 'rain', n: 'C3:6 G2:2 | F2:6 C3:2 | A2:6 E3:2 | G2:6 D3:2 | F2:6 C3:2 | C3:6 G2:2 | D3:6 A2:2 | G2:6 G2:2' }), T('rebana', .4, .1, { l: 'rain', pt: ['4..1..2.', '4...1.2.'] }), T('rebana', .42, .35, { l: 'dry', pt: ['....5.5.', '..5.....', '5...5...'] }), T('lonceng', .24, .45, { l: 'rain', pool: [['.:3 G5:5 | .:8', '.:6 E6:2 | C6:8', 0], [0, '.:5 D6:3 | .:8']] }), T('rebana', .55, 0, { l: 'kejar', pt: ['4...4...'] })] },
     lebak: { bpm: 75, keep: 1, wet: .6, tr: [
       T('gitar', .6, -.2, { ch: 'Am Am F C Dm7 Am F G', pt: PT.tenang }),
       T('suling', .62, .25, { l: 'rain', pool: [['A4:2 C5 D5 E5:4 | .:4 D5:2 C5:2', 'E5:3 D5 C5:4 | A4:6 .:2', 'C5:2 A4:2 G4:2 A4:2 | .:8', 0], ['C5:4 A4:2 C5:2 | ~E5:6 .:2', 'A5:4 G5:2 E5:2 | G5:6 .:2', 0], ['D5:3 E5 D5:2 C5:2 | A4:6 .:2', 'A4:2 D5:4 C5:2 | E5:6 .:2', 0], ['C5:2 D5:2 E5:2 C5:2 | ~D5:8', 'A4:4 C5:2 A4:2 | G4:6 .:2', 0]] }),
@@ -103,7 +118,7 @@ const AU = (() => {
     owner: { bpm: 75, bar: 6, wet: .6, tr: [T('gitar', .55, -.2, { ch: 'A E F E A E Bb A', pt: PT.waltz }), T('rebana', .45, .4, { pt: ['6.6.6.'] }), T('akor', .6, .15, { n: 'A4:2 C#5 D5 E5:2 | G#5:2 E5 D5 C#5:2 | C5:3 A4:3 | B4:6 | A4:2 C#5 D5 E5:2 | E5:3 G#5:3 | F5:2 D5 Bb4:3 | A4:6' }), T('bas', .5, 0, { n: 'A2:6 E2:6 F2:6 E2:6 A2:6 E2:6 Bb2:6 A2:6' })] },
   };
   // keras tiap lagu disamakan lewat pengukuran: menjelajah pelan, laga lebih keras, malam paling pelan
-  const GN = { title: .9, village: .6, lebak: .76, talang: .7, lebung: .8, gudang: .82, battle: .56, boss: .54, final: .52, dusk: .8, lelang: .76, ending: .74, owner: .82 };
+  const GN = { title: .9, village: .6, hilir: .6, darat: .72, lebak: .76, talang: .7, lebung: .8, gudang: .82, battle: .56, boss: .54, final: .52, dusk: .8, lelang: .76, ending: .74, owner: .82 };
   for (const k in SONG) { const s = SONG[k]; s.bar = s.bar || 8; s.g = GN[k] || 1; for (const t of s.tr) { if (t.n) Object.assign(t, parse(t.n)); if (t.ch) t.ch = t.ch.split(' '); if (t.pool) t.pl = t.pool.map(a => a.map(q => q ? parse(q).E : [])); } }
   // kejadian satu birama untuk satu langkah
   function evs(t, b, bar) {
