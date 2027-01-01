@@ -133,7 +133,7 @@ function drawMap_(se) {
     const f = Math.floor(t * 2.4) % 4, g = im('glint', se); for (let y = -((cy % 64) + 64) % 64; y < VH; y += 64) for (let x = -((cx % 64) + 64) % 64; x < VW; x += 64) ctx.drawImage(g, f * 64, 0, 64, 64, x, y, 64, 64);
   } else box(0, 0, VW, VH, 'ink');
   if (m.w < VW || m.h < VH) { ctx.fillStyle = C('ink'); if (m.w < VW) { ctx.fillRect(0, 0, -cx, VH); ctx.fillRect(m.w - cx, 0, VW, VH); } if (m.h < VH) { ctx.fillRect(0, 0, VW, -cy); ctx.fillRect(0, m.h - cy, VW, VH); } }
-  ctx.drawImage(im('map_' + W.id, se), -cx, -cy); if (se === 0 && m.kub) kubang(m.kub, cx, cy, on);
+  ctx.drawImage(im('map_' + W.id, se), -cx, -cy); if (se === 0 && m.kub && hujan()) kubang(m.kub, cx, cy, on);
   const D = [], NY = [];
   for (const o of W.obj) { const n = nama(o), f = SPR[n]; if (!f || !on(o.x, o.y, f[2], f[3])) continue; const ny = NYALA[o.n]; if (ny && n !== 'lamp_off') NY.push([o, ny]); D.push([DATAR.has(n) ? -1e4 : o.y, () => { const hide = f[3] > 38 && o.y > P.y + 2 && o.n !== 'lamp' && P.y - 12 > o.y - f[5] && Math.abs(P.x - o.x) < f[2] / 2 - 4 && !W.lock, q = hide ? { a: .45 } : {}; if (m.out && !G.hemat && GOYANG.has(o.n)) sprGoyang(n, o.x - cx, o.y - cy, q); else spr(n, o.x - cx, o.y - cy, q); if (n === 'lamp' && kedip(o.x) >= 0) { box(o.x - cx - 1, o.y - cy - 28, 2, 3, 'wh'); } }]); }
   for (const q of W.rum || []) if (on(q[0], q[1], 8, 8)) D.push([q[1], () => { const d = Math.hypot(P.x - q[0], (P.y - q[1]) * 1.4), a = d < 11 && P.walk ? (P.x > q[0] ? -2 : 2) : angin(q[0]); spr('rmp' + (a < -.7 ? 0 : a > .7 ? 2 : 1), q[0] - cx, q[1] - cy); }]);
@@ -143,11 +143,11 @@ function drawMap_(se) {
   // cahaya hangat dari lampu, jendela, dan tungku
   if (NT !== 1 && NT !== 3) padu('lighter', () => { for (const [o, L] of NY) for (const [a, b, r] of L) { const k = kedip(o.x + a); tempelT(cakram(R(r * .5), r + k, m.out && se ? '#170e04' : '#24170a', .9), o.x + a - cx, o.y + b - cy); tempelT(cakram(2, R(r * .55) + k, m.out && se ? '#170e04' : '#2b1a08', .95), o.x + a - cx, o.y + b - cy); } });
   if (!m.out && m.jen) debuCahaya(m.jen, cx, cy, se);
-  if (m.out && se === 1 && !NT && !G.hemat) awan(cx, cy); if (m.out) weather(se, cx, cy); SEA = keep;
+  if (m.out && (se === 1 || !hujan()) && !NT && !G.hemat) awan(cx, cy); if (m.out) weather(se, cx, cy); SEA = keep;
 }
 // kilap kecil di barang yang bisa diambil
 const kilap = (x, y, s) => { const k = (G.t * .55 + s * .37) % 1; if (k > .12) return; const r = k < .04 || k > .09 ? 1 : 2; box(x - r, y, r * 2 + 1, 1, 'wh'); box(x, y - r, 1, r * 2 + 1, 'wh'); };
-function kubang(L, cx, cy, on) { for (const [x, y, rx] of L) { if (!on(x, y, 20, 20)) continue; const k = (G.t * .9 + x * .137) % 1, a = Math.sin(x * 7.1 + Math.floor(G.t * .9 + x * .137)) * rx * .5; if (k < .5) { const r = 1 + R(k * 6); box(x - cx + a - r, y - cy, 1, 1, 'wa3'); box(x - cx + a + r, y - cy, 1, 1, 'wa3'); if (r < 3) box(x - cx + a - r + 1, y - cy + 1, r * 2 - 1, 1, 'wa3'); } } }
+function kubang(L, cx, cy, on) { for (const [x, y, rx, ry] of L) { if (!on(x, y, 20, 20)) continue; spr(`kub_${rx}_${ry}`, x - cx, y - cy); const k = (G.t * .9 + x * .137) % 1, a = Math.sin(x * 7.1 + Math.floor(G.t * .9 + x * .137)) * rx * .5; if (k < .5) { const r = 1 + R(k * 6); box(x - cx + a - r, y - cy, 1, 1, 'wa3'); box(x - cx + a + r, y - cy, 1, 1, 'wa3'); if (r < 3) box(x - cx + a - r + 1, y - cy + 1, r * 2 - 1, 1, 'wa3'); } } }
 // debu yang melayang di dalam sinar jendela
 function debuCahaya(L, cx, cy, se) { L.forEach(([x, y], i) => { for (let j = 0; j < 4; j++) { const k = (G.t * (.05 + j * .013) + j * .27 + i * .4) % 1, b = 4 + k * 26; box(x - cx + (b + 8) * .55 + Math.sin(G.t * .6 + j * 2) * 6, y - cy + b - 6, 1, 1, se ? 'yl2' : 'wa3'); } }); }
 // bayangan awan lewat pelan di atas kampung waktu kemarau
@@ -174,7 +174,17 @@ function drawParty(D, cx, cy) { const [x, y] = rel(P.x, P.y, cx, cy), n = S.part
   S.party.slice(1).forEach((m, i) => { const t = trailAt((i + 1) * 17); if (!t || SEA === 0 && [2, 3, 5].includes(code(R(t[0]), R(t[1] - 2)))) return; const [tx, ty] = rel(t[0], t[1], cx, cy); D.push([t[1] - .1, () => { shadow(tx, ty, 1, t[0], t[1]); person(m.id, t[2], P.walk ? P.walk + 1.3 + i * .7 : 0, tx, ty, { ph: i * 9, wx: t[0], wy: t[1] }); }]); });
   D.push([P.y, () => { shadow(x, y, 1, P.x, P.y); person('damar', P.dir, P.walk, x, y, { wx: P.x, wy: P.y, ...(P.inv > 1 && (G.t * 12 | 0) % 2 ? { a: .4 } : {}) }); }]); }
 // hujan dua lapis: yang jauh pendek dan pelan, yang dekat panjang. Jatuhnya beda di air (lingkaran) dan di tanah (percikan)
+// Hujan Layo dibeli Tuan Kemarau di akhir Prolog. Lentera cuma memanggil airnya, jadi selama Babak 1 sampai 9 airnya bisa naik tapi langitnya tetap kering.
+// Hujan hanya turun di Prolog, di adegan ending yang hujannya sudah pulang (HJ), dan sesudah tamat.
+let HJ = 0; const hujan = () => !!HJ || G.mode === 'title' || !S || S.st < 0 || S.st > 12;
+// air yang dipanggil lentera: riak pelan di permukaan, dan beberapa titik cahaya yang naik dari air
+function airTenang(cx, cy) {
+  if (!W.id || G.mode !== 'world' || W.pic) return; const t = G.t, wrap_ = (v, m) => (v % m + m) % m, n = R(VW * VH / 3600);
+  for (let i = 0; i < n; i++) { const q = t * .42 + i * .37, k = q % 1, s = Math.floor(q), X = R(wrap_(i * 71.9 + s * 37.3 - cx, VW)), Y = R(wrap_(i * 37.7 + s * 53.9 - cy, VH)); if (k > .6 || !airDi(X + cx, Y + cy)) continue; const r = 1 + Math.floor(k * 11), l = Math.max(1, r >> 1); box(X - r, Y, 1, 1, 'wa3'); box(X + r, Y, 1, 1, 'wa3'); if (r > 1 && r < 6) { box(X - l, Y - 1, l * 2, 1, 'wa2'); box(X - l, Y + 1, l * 2, 1, 'wa2'); } }
+  for (let i = 0; i < n; i++) { const q = t * .3 + i * .61, k = q % 1, s = Math.floor(q), X = R(wrap_(i * 97.3 + s * 61.7 - cx, VW)), Y = R(wrap_(i * 53.1 + s * 29.9 - cy, VH)); if (!airDi(X + cx, Y + cy) || (k * 9 + i | 0) % 4 === 0) continue; box(X + R(Math.sin(k * 6 + i) * 2), Y - R(k * 13), 1, 1, k < .5 ? 'yl2' : 'gold'); }
+}
 function weather(se, cx, cy) {
+  if (se === 0 && !hujan()) return airTenang(cx, cy);
   const t = G.t, wrap_ = (v, m) => (v % m + m) % m; if (se === 0) {
     const n = R(VW * VH / 1300); for (let i = 0; i < n; i++) { const jauh = i % 3 === 1, x = wrap_(i * 53.7 + t * (jauh ? -22 : -44) - cx * (jauh ? .8 : 1), VW), y = wrap_(i * 91.3 + t * (jauh ? 170 : 270 + i % 5 * 24) - cy * (jauh ? .8 : 1), VH); if (jauh) box(x, y, 1, 3, 'wa1'); else { box(x, y, 1, 5, 'wa2'); box(x - 1, y + 5, 1, 2, 'wa3'); } }
     const m = W.id && G.mode === 'world' && !W.pic ? 1 : 0; for (let i = 0; i < n * .75; i++) { const q = t * 2.2 + i * .37, k = q % 1, s = Math.floor(q), X = wrap_(i * 71.9 + s * 37.3 - cx, VW), Y = wrap_(i * 37.7 + s * 53.9 - cy, VH), air = m ? airDi(X + cx, Y + cy) : 0; if (air) { if (k < .75) { const r = 1 + Math.floor(k * 5.4); box(X - r, Y, 1, 1, 'wa3'); box(X + r, Y, 1, 1, 'wa3'); if (r < 4) { box(X - r + 1, Y - 1, Math.min(2, r), 1, 'wa2'); box(X + r - Math.min(2, r), Y + 1, Math.min(2, r), 1, 'wa2'); } } } else if (k < .16) box(X, Y - 1, 1, 2, 'wa3'); else if (k < .34) { box(X - 1, Y - 1, 1, 1, 'wa3'); box(X + 1, Y - 1, 1, 1, 'wa3'); } else if (k < .46) { box(X - 2, Y, 1, 1, 'wa2'); box(X + 2, Y, 1, 1, 'wa2'); } }

@@ -101,11 +101,11 @@ function masukLatar(key, o) {
   W.ents = []; W.birds = o.m === 'layo' && !o.nt ? W.birds : []; W.hideP = 1; W.lbl = 0; W.lit = o.lit ?? 99; P.x = o.x * 16; P.y = o.y * 16; for (const q of o.L || []) act(...q);
 }
 function gambarLatar(o) {
-  const h = R(VH * GB()), se = o.dry ? 1 : 0;
+  const h = R(VH * GB()), se = o.dry ? 1 : 0; HJ = 1; // di adegan ending yang airnya naik, hujannya memang sudah pulang
   SEA = se; const c = W.cam, k = [c.x, c.y], m = W.m; c.x = m.w <= VW ? (m.w - VW) / 2 : clamp(o.x * 16 - VW / 2, 0, m.w - VW); c.y = m.h <= h ? (m.h - h) / 2 : clamp(o.y * 16 - h * .58, 0, m.h - h);
   if (o.nt) { const n = S.f.nyala; S.f.nyala = 1; W.nt = 1; drawMap(se); terang([...(o.lit === 0 ? [] : W.lamps.map((q, i) => [q.x, q.y - 6, 38, i])), ...(o.lt || [])].map(([x, y, r, s]) => [x - c.x, y - c.y, r, s]), 1, () => drawMap(se)); S.f.nyala = n; } else { W.nt = 0; drawMap(se); } W.nt = undefined;
   if (o.pd) { bukaan(o.pd[0] * 16 - c.x, o.pd[1] * 16 - c.y, o.pd[2], () => drawMap(1)); }
-  c.x = k[0]; c.y = k[1]; if (o.f) o.f(R(VW / 2), h); box(0, h, VW, VH - h, 'ink'); mat(0, h, VW);
+  HJ = 0; c.x = k[0]; c.y = k[1]; if (o.f) o.f(R(VW / 2), h); box(0, h, VW, VH - h, 'ink'); mat(0, h, VW);
 }
 const latarOff = () => { LT = ''; W.hideP = 0; };
 const pr = (n, x, y, o = {}) => ['x', x, y, 'd', { draw: (X, Y) => spr(n, X, Y, o) }], kpl = (x = 34.4, y = 30) => ['x', x, y, 'd', { draw: (X, Y) => spr('kapal', X, Y + (SEA ? 0 : R(Math.sin(G.t * 1.4)))) }];
